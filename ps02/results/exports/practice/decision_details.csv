@@ -1,0 +1,252 @@
+decision_id,outcome,work_id,deliverable,department,owner_id,work_status,ring,impact,owner_emailed,version_sent
+B001,applied,W002,Build,Engineering,E006,Open,0,decision's own work,yes,full
+B001,applied,W003,QA,Engineering,E006,Open,1,direct,yes,full
+B001,applied,W006,Support training,Support,E017,Open,1,direct,yes,full
+B001,applied,W010,Security review,Security,E029,Open,1,direct,yes,full
+B001,applied,W009,Delivery,Operations,E026,Open,2,indirect,yes,full
+B001,applied,W004,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B001,applied,W005,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+B002,applied,W011,Scope,Product,E002,Open,0,decision's own work,yes,full
+B002,applied,W012,Build,Engineering,E006,Open,1,direct,yes,full
+B002,applied,W014,Launch assets,Marketing,E012,Open,1,direct,yes,full
+B002,applied,W013,QA,Engineering,E005,Open,2,indirect,yes,full
+B002,applied,W016,Support training,Support,E017,Open,2,indirect,yes,full
+B002,applied,W020,Security review,Security,E030,Open,2,indirect,yes,full
+B002,applied,W015,Sales enablement,Sales,E015,Open,2,indirect,yes,full
+B002,applied,W019,Delivery,Operations,E027,Open,3,indirect,yes,full
+B003,applied,W030,Security review,Security,E030,Open,0,decision's own work,yes,full
+B003,applied,W024,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+B003,applied,W025,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+B003,applied,W026,Support training,Support,E018,Open,2,indirect,yes,redacted
+B004,applied,W031,Scope,Product,E003,Open,0,decision's own work,yes,full
+B004,applied,W032,Build,Engineering,E006,Open,1,direct,yes,full
+B004,applied,W034,Launch assets,Marketing,E012,Open,1,direct,yes,full
+B004,applied,W033,QA,Engineering,E005,Open,2,indirect,yes,full
+B004,applied,W036,Support training,Support,E017,Open,2,indirect,yes,full
+B004,applied,W040,Security review,Security,E030,Closed,2,indirect,no (work already closed),
+B004,applied,W035,Sales enablement,Sales,E015,Open,2,indirect,yes,full
+B004,applied,W039,Delivery,Operations,E026,Open,3,indirect,yes,full
+B005,applied,W044,Launch assets,Marketing,E011,Open,0,decision's own work,yes,full
+B005,applied,W045,Sales enablement,Sales,E014,Open,1,direct,yes,full
+B005,applied,W046,Support training,Support,E018,Open,1,direct,yes,full
+B006,applied,W051,Scope,Product,E002,Open,0,decision's own work,yes,full
+B006,applied,W052,Build,Engineering,E006,Open,1,direct,yes,full
+B006,applied,W054,Launch assets,Marketing,E012,Open,1,direct,yes,full
+B006,applied,W053,QA,Engineering,E006,Open,2,indirect,yes,full
+B006,applied,W056,Support training,Support,E017,Open,2,indirect,yes,full
+B006,applied,W060,Security review,Security,E029,Open,2,indirect,yes,full
+B006,applied,W055,Sales enablement,Sales,E014,Open,2,indirect,yes,full
+B006,applied,W059,Delivery,Operations,E027,Open,3,indirect,yes,full
+B007,applied,W068,Contract,Legal,E024,Open,0,decision's own work,yes,full
+B007,applied,W069,Delivery,Operations,E026,Open,1,direct,yes,redacted
+B008,applied,W080,Security review,Security,E030,Open,0,decision's own work,yes,full
+B008,applied,W074,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+B008,applied,W075,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+B008,applied,W076,Support training,Support,E017,Closed,2,indirect,no (work already closed),
+B010,reversal_applied,W080,Security review,Security,E030,Open,0,decision's own work,yes,full
+B010,reversal_applied,W074,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+B010,reversal_applied,W075,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+B010,reversal_applied,W076,Support training,Support,E017,Closed,2,indirect,no (work already closed),
+B011,applied,W110,Security review,Security,E029,Open,0,decision's own work,yes,full
+B011,applied,W104,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+B011,applied,W105,Sales enablement,Sales,E014,Open,2,indirect,yes,redacted
+B011,applied,W106,Support training,Support,E018,Open,2,indirect,yes,redacted
+B012,applied,W111,Scope,Product,E003,Open,0,decision's own work,yes,full
+B012,applied,W112,Build,Engineering,E005,Closed,1,direct,no (work already closed),
+B012,applied,W114,Launch assets,Marketing,E011,Open,1,direct,yes,full
+B012,applied,W113,QA,Engineering,E005,Open,2,indirect,yes,full
+B012,applied,W116,Support training,Support,E018,Open,2,indirect,yes,full
+B012,applied,W120,Security review,Security,E029,Open,2,indirect,yes,full
+B012,applied,W115,Sales enablement,Sales,E014,Open,2,indirect,yes,full
+B012,applied,W119,Delivery,Operations,E027,Open,3,indirect,yes,full
+B013,applied,W002,Build,Engineering,E006,Open,0,decision's own work,yes,full
+B013,applied,W003,QA,Engineering,E006,Open,1,direct,yes,full
+B013,applied,W006,Support training,Support,E017,Open,1,direct,yes,full
+B013,applied,W010,Security review,Security,E029,Open,1,direct,yes,full
+B013,applied,W009,Delivery,Operations,E026,Open,2,indirect,yes,full
+B013,applied,W004,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B013,applied,W005,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+B014,applied,W014,Launch assets,Marketing,E012,Open,0,decision's own work,yes,full
+B014,applied,W015,Sales enablement,Sales,E015,Open,1,direct,yes,full
+B014,applied,W016,Support training,Support,E017,Open,1,direct,yes,full
+B015,applied,W028,Contract,Legal,E024,Open,0,decision's own work,yes,full
+B015,applied,W029,Delivery,Operations,E026,Open,1,direct,yes,redacted
+B016,applied,W034,Launch assets,Marketing,E012,Open,0,decision's own work,yes,full
+B016,applied,W035,Sales enablement,Sales,E015,Open,1,direct,yes,full
+B016,applied,W036,Support training,Support,E017,Open,1,direct,yes,full
+B017,applied,W041,Scope,Product,E003,Open,0,decision's own work,yes,full
+B017,applied,W042,Build,Engineering,E006,Open,1,direct,yes,full
+B017,applied,W044,Launch assets,Marketing,E011,Open,1,direct,yes,full
+B017,applied,W043,QA,Engineering,E005,Open,2,indirect,yes,full
+B017,applied,W046,Support training,Support,E018,Open,2,indirect,yes,full
+B017,applied,W050,Security review,Security,E029,Open,2,indirect,yes,full
+B017,applied,W045,Sales enablement,Sales,E014,Open,2,indirect,yes,full
+B017,applied,W049,Delivery,Operations,E027,Closed,3,indirect,no (work already closed),
+B019,applied,W068,Contract,Legal,E024,Open,0,decision's own work,yes,full
+B019,applied,W069,Delivery,Operations,E026,Open,1,direct,yes,redacted
+B020,reversal_applied,W068,Contract,Legal,E024,Open,0,decision's own work,yes,full
+B020,reversal_applied,W069,Delivery,Operations,E026,Open,1,direct,yes,redacted
+B021,applied,W088,Contract,Legal,E024,Open,0,decision's own work,yes,full
+B021,applied,W089,Delivery,Operations,E026,Open,1,direct,yes,redacted
+B022,applied,W092,Build,Engineering,E005,Open,0,decision's own work,yes,full
+B022,applied,W093,QA,Engineering,E006,Open,1,direct,yes,full
+B022,applied,W096,Support training,Support,E018,Open,1,direct,yes,full
+B022,applied,W100,Security review,Security,E030,Open,1,direct,yes,full
+B022,applied,W099,Delivery,Operations,E027,Open,2,indirect,yes,full
+B022,applied,W094,Launch assets,Marketing,E011,Closed,2,indirect,no (work already closed),
+B022,applied,W095,Sales enablement,Sales,E015,Open,3,indirect,yes,full
+B023,applied,W102,Build,Engineering,E005,Open,0,decision's own work,yes,full
+B023,applied,W103,QA,Engineering,E005,Closed,1,direct,no (work already closed),
+B023,applied,W106,Support training,Support,E018,Open,1,direct,yes,full
+B023,applied,W110,Security review,Security,E029,Open,1,direct,yes,full
+B023,applied,W109,Delivery,Operations,E027,Open,2,indirect,yes,full
+B023,applied,W104,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B023,applied,W105,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+B024,applied,W117,Budget,Finance,E021,Open,0,decision's own work,yes,full
+B024,applied,W118,Contract,Legal,E023,Open,1,direct,yes,full
+B024,applied,W119,Delivery,Operations,E027,Open,2,indirect,yes,redacted
+B025,applied,W008,Contract,Legal,E024,Open,0,decision's own work,yes,full
+B025,applied,W009,Delivery,Operations,E026,Open,1,direct,yes,redacted
+B026,applied,W020,Security review,Security,E030,Open,0,decision's own work,yes,full
+B026,applied,W014,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+B026,applied,W015,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+B026,applied,W016,Support training,Support,E017,Open,2,indirect,yes,redacted
+B028,applied,W040,Security review,Security,E030,Closed,0,decision's own work,no (work already closed),
+B028,applied,W034,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+B028,applied,W035,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+B028,applied,W036,Support training,Support,E017,Open,2,indirect,yes,redacted
+B029,applied,W048,Contract,Legal,E023,Open,0,decision's own work,yes,full
+B029,applied,W049,Delivery,Operations,E027,Closed,1,direct,no (work already closed),
+B030,reversal_applied,W048,Contract,Legal,E023,Open,0,decision's own work,yes,full
+B030,reversal_applied,W049,Delivery,Operations,E027,Closed,1,direct,no (work already closed),
+B031,applied,W067,Budget,Finance,E021,Closed,0,decision's own work,no (work already closed),
+B031,applied,W068,Contract,Legal,E024,Open,1,direct,yes,full
+B031,applied,W069,Delivery,Operations,E026,Open,2,indirect,yes,redacted
+B032,applied,W077,Budget,Finance,E020,Open,0,decision's own work,yes,full
+B032,applied,W078,Contract,Legal,E023,Open,1,direct,yes,full
+B032,applied,W079,Delivery,Operations,E027,Open,2,indirect,yes,redacted
+B033,applied,W082,Build,Engineering,E005,Open,0,decision's own work,yes,full
+B033,applied,W083,QA,Engineering,E006,Open,1,direct,yes,full
+B033,applied,W086,Support training,Support,E018,Open,1,direct,yes,full
+B033,applied,W090,Security review,Security,E029,Open,1,direct,yes,full
+B033,applied,W089,Delivery,Operations,E026,Open,2,indirect,yes,full
+B033,applied,W084,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B033,applied,W085,Sales enablement,Sales,E014,Closed,3,indirect,no (work already closed),
+B034,applied,W100,Security review,Security,E030,Open,0,decision's own work,yes,full
+B034,applied,W094,Launch assets,Marketing,E011,Closed,1,direct,no (work already closed),
+B034,applied,W095,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+B034,applied,W096,Support training,Support,E018,Open,2,indirect,yes,redacted
+B035,applied,W102,Build,Engineering,E005,Open,0,decision's own work,yes,full
+B035,applied,W103,QA,Engineering,E005,Closed,1,direct,no (work already closed),
+B035,applied,W106,Support training,Support,E018,Open,1,direct,yes,full
+B035,applied,W110,Security review,Security,E029,Open,1,direct,yes,full
+B035,applied,W109,Delivery,Operations,E027,Open,2,indirect,yes,full
+B035,applied,W104,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B035,applied,W105,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+B037,applied,W002,Build,Engineering,E006,Open,0,decision's own work,yes,full
+B037,applied,W003,QA,Engineering,E006,Open,1,direct,yes,full
+B037,applied,W006,Support training,Support,E017,Open,1,direct,yes,full
+B037,applied,W010,Security review,Security,E029,Open,1,direct,yes,full
+B037,applied,W009,Delivery,Operations,E026,Open,2,indirect,yes,full
+B037,applied,W004,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B037,applied,W005,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+B038,applied,W014,Launch assets,Marketing,E012,Open,0,decision's own work,yes,full
+B038,applied,W015,Sales enablement,Sales,E015,Open,1,direct,yes,full
+B038,applied,W016,Support training,Support,E017,Open,1,direct,yes,full
+B039,applied,W027,Budget,Finance,E020,Open,0,decision's own work,yes,full
+B039,applied,W028,Contract,Legal,E024,Open,1,direct,yes,full
+B039,applied,W029,Delivery,Operations,E026,Open,2,indirect,yes,redacted
+B040,reversal_applied,W027,Budget,Finance,E020,Open,0,decision's own work,yes,full
+B040,reversal_applied,W028,Contract,Legal,E024,Open,1,direct,yes,full
+B040,reversal_applied,W029,Delivery,Operations,E026,Open,2,indirect,yes,redacted
+B041,applied,W048,Contract,Legal,E023,Open,0,decision's own work,yes,full
+B041,applied,W049,Delivery,Operations,E027,Closed,1,direct,no (work already closed),
+B042,applied,W054,Launch assets,Marketing,E012,Open,0,decision's own work,yes,full
+B042,applied,W055,Sales enablement,Sales,E014,Open,1,direct,yes,full
+B042,applied,W056,Support training,Support,E017,Open,1,direct,yes,full
+B043,applied,W062,Build,Engineering,E006,Open,0,decision's own work,yes,full
+B043,applied,W063,QA,Engineering,E005,Open,1,direct,yes,full
+B043,applied,W066,Support training,Support,E017,Open,1,direct,yes,full
+B043,applied,W070,Security review,Security,E029,Open,1,direct,yes,full
+B043,applied,W069,Delivery,Operations,E026,Open,2,indirect,yes,full
+B043,applied,W064,Launch assets,Marketing,E011,Open,2,indirect,yes,full
+B043,applied,W065,Sales enablement,Sales,E015,Open,3,indirect,yes,full
+B044,applied,W074,Launch assets,Marketing,E012,Open,0,decision's own work,yes,full
+B044,applied,W075,Sales enablement,Sales,E015,Open,1,direct,yes,full
+B044,applied,W076,Support training,Support,E017,Closed,1,direct,no (work already closed),
+B046,applied,W091,Scope,Product,E002,Open,0,decision's own work,yes,full
+B046,applied,W092,Build,Engineering,E005,Open,1,direct,yes,full
+B046,applied,W094,Launch assets,Marketing,E011,Closed,1,direct,no (work already closed),
+B046,applied,W093,QA,Engineering,E006,Open,2,indirect,yes,full
+B046,applied,W096,Support training,Support,E018,Open,2,indirect,yes,full
+B046,applied,W100,Security review,Security,E030,Open,2,indirect,yes,full
+B046,applied,W095,Sales enablement,Sales,E015,Open,2,indirect,yes,full
+B046,applied,W099,Delivery,Operations,E027,Open,3,indirect,yes,full
+B047,applied,W102,Build,Engineering,E005,Open,0,decision's own work,yes,full
+B047,applied,W103,QA,Engineering,E005,Closed,1,direct,no (work already closed),
+B047,applied,W106,Support training,Support,E018,Open,1,direct,yes,full
+B047,applied,W110,Security review,Security,E029,Open,1,direct,yes,full
+B047,applied,W109,Delivery,Operations,E027,Open,2,indirect,yes,full
+B047,applied,W104,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B047,applied,W105,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+B048,applied,W118,Contract,Legal,E023,Open,0,decision's own work,yes,full
+B048,applied,W119,Delivery,Operations,E027,Open,1,direct,yes,redacted
+B049,applied,W001,Scope,Product,E003,Open,0,decision's own work,yes,full
+B049,applied,W002,Build,Engineering,E006,Open,1,direct,yes,full
+B049,applied,W004,Launch assets,Marketing,E012,Open,1,direct,yes,full
+B049,applied,W003,QA,Engineering,E006,Open,2,indirect,yes,full
+B049,applied,W006,Support training,Support,E017,Open,2,indirect,yes,full
+B049,applied,W010,Security review,Security,E029,Open,2,indirect,yes,full
+B049,applied,W005,Sales enablement,Sales,E014,Open,2,indirect,yes,full
+B049,applied,W009,Delivery,Operations,E026,Open,3,indirect,yes,full
+B050,reversal_applied,W001,Scope,Product,E003,Open,0,decision's own work,yes,full
+B050,reversal_applied,W002,Build,Engineering,E006,Open,1,direct,yes,full
+B050,reversal_applied,W004,Launch assets,Marketing,E012,Open,1,direct,yes,full
+B050,reversal_applied,W003,QA,Engineering,E006,Open,2,indirect,yes,full
+B050,reversal_applied,W006,Support training,Support,E017,Open,2,indirect,yes,full
+B050,reversal_applied,W010,Security review,Security,E029,Open,2,indirect,yes,full
+B050,reversal_applied,W005,Sales enablement,Sales,E014,Open,2,indirect,yes,full
+B050,reversal_applied,W009,Delivery,Operations,E026,Open,3,indirect,yes,full
+B051,applied,W022,Build,Engineering,E005,Open,0,decision's own work,yes,full
+B051,applied,W023,QA,Engineering,E005,Open,1,direct,yes,full
+B051,applied,W026,Support training,Support,E018,Open,1,direct,yes,full
+B051,applied,W030,Security review,Security,E030,Open,1,direct,yes,full
+B051,applied,W029,Delivery,Operations,E026,Open,2,indirect,yes,full
+B051,applied,W024,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B051,applied,W025,Sales enablement,Sales,E015,Open,3,indirect,yes,full
+B052,applied,W032,Build,Engineering,E006,Open,0,decision's own work,yes,full
+B052,applied,W033,QA,Engineering,E005,Open,1,direct,yes,full
+B052,applied,W036,Support training,Support,E017,Open,1,direct,yes,full
+B052,applied,W040,Security review,Security,E030,Closed,1,direct,no (work already closed),
+B052,applied,W039,Delivery,Operations,E026,Open,2,indirect,yes,full
+B052,applied,W034,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+B052,applied,W035,Sales enablement,Sales,E015,Open,3,indirect,yes,full
+B053,applied,W047,Budget,Finance,E021,Open,0,decision's own work,yes,full
+B053,applied,W048,Contract,Legal,E023,Open,1,direct,yes,full
+B053,applied,W049,Delivery,Operations,E027,Closed,2,indirect,no (work already closed),
+B055,applied,W068,Contract,Legal,E024,Open,0,decision's own work,yes,full
+B055,applied,W069,Delivery,Operations,E026,Open,1,direct,yes,redacted
+B056,applied,W074,Launch assets,Marketing,E012,Open,0,decision's own work,yes,full
+B056,applied,W075,Sales enablement,Sales,E015,Open,1,direct,yes,full
+B056,applied,W076,Support training,Support,E017,Closed,1,direct,no (work already closed),
+B057,applied,W081,Scope,Product,E002,Open,0,decision's own work,yes,full
+B057,applied,W082,Build,Engineering,E005,Open,1,direct,yes,full
+B057,applied,W084,Launch assets,Marketing,E012,Open,1,direct,yes,full
+B057,applied,W083,QA,Engineering,E006,Open,2,indirect,yes,full
+B057,applied,W086,Support training,Support,E018,Open,2,indirect,yes,full
+B057,applied,W090,Security review,Security,E029,Open,2,indirect,yes,full
+B057,applied,W085,Sales enablement,Sales,E014,Closed,2,indirect,no (work already closed),
+B057,applied,W089,Delivery,Operations,E026,Open,3,indirect,yes,full
+B058,applied,W092,Build,Engineering,E005,Open,0,decision's own work,yes,full
+B058,applied,W093,QA,Engineering,E006,Open,1,direct,yes,full
+B058,applied,W096,Support training,Support,E018,Open,1,direct,yes,full
+B058,applied,W100,Security review,Security,E030,Open,1,direct,yes,full
+B058,applied,W099,Delivery,Operations,E027,Open,2,indirect,yes,full
+B058,applied,W094,Launch assets,Marketing,E011,Closed,2,indirect,no (work already closed),
+B058,applied,W095,Sales enablement,Sales,E015,Open,3,indirect,yes,full
+B059,applied,W107,Budget,Finance,E021,Open,0,decision's own work,yes,full
+B059,applied,W108,Contract,Legal,E024,Open,1,direct,yes,full
+B059,applied,W109,Delivery,Operations,E027,Open,2,indirect,yes,redacted
+B060,reversal_applied,W107,Budget,Finance,E021,Open,0,decision's own work,yes,full
+B060,reversal_applied,W108,Contract,Legal,E024,Open,1,direct,yes,full
+B060,reversal_applied,W109,Delivery,Operations,E027,Open,2,indirect,yes,redacted

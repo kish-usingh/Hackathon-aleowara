@@ -1,0 +1,4 @@
+Checking data/PS02_refund_demo.xlsx
+  30 employees, 10 teams, 120 work items, 12 programs, 134 dependencies, 60 decisions
+
+Result: OK to run (0 warning(s))

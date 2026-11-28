@@ -1,0 +1,9 @@
+J01    applied          items=  7 recipients= 6 
+J02    applied          items=  4 recipients= 4 
+J03    draft_logged     items=  0 recipients= 0 Draft recorded; no work items, no notifications (R1).
+J04    reversal_applied items=  7 recipients= 6 
+J05    reversal_applied items=  4 recipients= 4 
+J06    reversal_noop    items=  0 recipients= 0 target was only a draft
+J07    applied          items=  2 recipients= 1 
+
+wrote results/exports/jury_style/decision_outputs.csv and .json; ledger rows=21

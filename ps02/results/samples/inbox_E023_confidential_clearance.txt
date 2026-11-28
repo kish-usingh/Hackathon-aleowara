@@ -1,0 +1,21 @@
+[95] pending      act      Cancel B024: action required
+    Stop work on and wind down W118 Contract (due 2026-10-18). Decision B024 by E021: Cancel: Budget for program 12; reassess allocated resources.
+    why: Decision B024 -> W117 Budget -> W118 Contract (yours)
+[106] withdrawn    act      Cancel B029: action required
+    Stop work on and wind down W048 Contract (due 2026-09-27). Decision B029 by E023: Cancel: Contract for program 05; revise agreed deliverable and review obligations.
+    why: Decision B029 -> W048 Contract (yours)
+[107] pending      withdraw Decision B029 reversed: instruction withdrawn
+    Withdraw the earlier instruction for W048 Contract (due 2026-09-27). Reverse: Contract for program 05; reverse B029 and withdraw prior instructions.
+    why: Decision B029 -> W048 Contract (yours)
+[111] pending      act      Scope change B032: action required
+    Revise scope and deliverables of W078 Contract (due 2026-10-06). Decision B032 by E020: Scope change: Budget for program 08; revise agreed deliverable and review obligations.
+    why: Decision B032 -> W077 Budget -> W078 Contract (yours)
+[143] pending      act      Budget revision B041: action required
+    Reassess budget and allocated resources for W048 Contract (due 2026-09-27). Decision B041 by E023: Budget revision: Contract for program 05; move milestone by 5 working days.
+    why: Decision B041 -> W048 Contract (yours)
+[169] pending      act      Budget revision B048: action required
+    Reassess budget and allocated resources for W118 Contract (due 2026-10-18). Decision B048 by E023: Budget revision: Contract for program 12; revise agreed deliverable and review obligations.
+    why: Decision B048 -> W118 Contract (yours)
+[198] pending      act      Scope change B053: action required
+    Revise scope and deliverables of W048 Contract (due 2026-09-27). Decision B053 by E021: Scope change: Budget for program 05; move milestone by 5 working days.
+    why: Decision B053 -> W047 Budget -> W048 Contract (yours)

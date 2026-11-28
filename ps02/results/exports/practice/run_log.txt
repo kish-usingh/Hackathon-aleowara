@@ -1,0 +1,62 @@
+B001   applied          items=  7 recipients= 6 
+B002   applied          items=  8 recipients= 8 
+B003   applied          items=  4 recipients= 4 
+B004   applied          items=  8 recipients= 7 
+B005   applied          items=  3 recipients= 3 
+B006   applied          items=  8 recipients= 7 
+B007   applied          items=  2 recipients= 2 
+B008   applied          items=  4 recipients= 3 
+B009   draft_logged     items=  0 recipients= 0 Draft recorded; no work items, no notifications (R1).
+B010   reversal_applied items=  4 recipients= 3 
+B011   applied          items=  4 recipients= 4 
+B012   applied          items=  8 recipients= 7 
+B013   applied          items=  7 recipients= 6 
+B014   applied          items=  3 recipients= 3 
+B015   applied          items=  2 recipients= 2 
+B016   applied          items=  3 recipients= 3 
+B017   applied          items=  8 recipients= 7 
+B018   draft_logged     items=  0 recipients= 0 Draft recorded; no work items, no notifications (R1).
+B019   applied          items=  2 recipients= 2 
+B020   reversal_applied items=  2 recipients= 2 
+B021   applied          items=  2 recipients= 2 
+B022   applied          items=  7 recipients= 6 
+B023   applied          items=  7 recipients= 6 
+B024   applied          items=  3 recipients= 3 
+B025   applied          items=  2 recipients= 2 
+B026   applied          items=  4 recipients= 4 
+B027   draft_logged     items=  0 recipients= 0 Draft recorded; no work items, no notifications (R1).
+B028   applied          items=  4 recipients= 3 
+B029   applied          items=  2 recipients= 1 
+B030   reversal_applied items=  2 recipients= 1 
+B031   applied          items=  3 recipients= 2 
+B032   applied          items=  3 recipients= 3 
+B033   applied          items=  7 recipients= 6 
+B034   applied          items=  4 recipients= 3 
+B035   applied          items=  7 recipients= 6 
+B036   draft_logged     items=  0 recipients= 0 Draft recorded; no work items, no notifications (R1).
+B037   applied          items=  7 recipients= 6 
+B038   applied          items=  3 recipients= 3 
+B039   applied          items=  3 recipients= 3 
+B040   reversal_applied items=  3 recipients= 3 
+B041   applied          items=  2 recipients= 1 
+B042   applied          items=  3 recipients= 3 
+B043   applied          items=  7 recipients= 7 
+B044   applied          items=  3 recipients= 2 
+B045   draft_logged     items=  0 recipients= 0 Draft recorded; no work items, no notifications (R1).
+B046   applied          items=  8 recipients= 7 
+B047   applied          items=  7 recipients= 6 
+B048   applied          items=  2 recipients= 2 
+B049   applied          items=  8 recipients= 7 
+B050   reversal_applied items=  8 recipients= 7 
+B051   applied          items=  7 recipients= 6 
+B052   applied          items=  7 recipients= 6 
+B053   applied          items=  3 recipients= 2 
+B054   draft_logged     items=  0 recipients= 0 Draft recorded; no work items, no notifications (R1).
+B055   applied          items=  2 recipients= 2 
+B056   applied          items=  3 recipients= 2 
+B057   applied          items=  8 recipients= 7 
+B058   applied          items=  7 recipients= 6 
+B059   applied          items=  3 recipients= 3 
+B060   reversal_applied items=  3 recipients= 3 
+
+wrote results/exports/practice/decision_outputs.csv and .json; ledger rows=221

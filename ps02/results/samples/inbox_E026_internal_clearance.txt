@@ -1,0 +1,63 @@
+[5] pending      act      Budget revision B001: action required
+    Reassess budget and allocated resources for W009 Delivery (due 2026-09-16). Decision B001 by E006: Budget revision: Build for program 01; apply revised operational instruction.
+    why: Decision B001 -> W002 Build -> W003 QA -> W009 Delivery (yours)
+[25] pending      act      Budget revision B004: action required
+    Reassess budget and allocated resources for W039 Delivery (due 2026-09-25). Decision B004 by E003: Budget revision: Scope for program 04; move milestone by 5 working days.
+    why: Decision B004 -> W031 Scope -> W032 Build -> W033 QA -> W039 Delivery (yours)
+[37] pending      act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W069 Delivery (due 2026-10-04). Contact: E025.
+    why: [confidential decision] -> ... 1 step(s) hidden ... -> W069 Delivery (yours)
+[59] pending      act      Budget revision B013: action required
+    Reassess budget and allocated resources for W009 Delivery (due 2026-09-16). Decision B013 by E006: Budget revision: Build for program 01; move milestone by 5 working days.
+    why: Decision B013 -> W002 Build -> W003 QA -> W009 Delivery (yours)
+[65] pending      act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W029 Delivery (due 2026-09-22). Contact: E025.
+    why: [confidential decision] -> ... 1 step(s) hidden ... -> W029 Delivery (yours)
+[77] withdrawn    act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W069 Delivery (due 2026-10-04). Contact: E025.
+    why: [confidential decision] -> ... 1 step(s) hidden ... -> W069 Delivery (yours)
+[79] pending      withdraw Earlier instruction withdrawn (confidential decision)
+    A confidential decision you were notified about has been reversed. Stand down on: W069 Delivery (due 2026-10-04). Confirm with your manager (E025).
+    why: [confidential decision] -> ... 1 step(s) hidden ... -> W069 Delivery (yours)
+[81] pending      act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W089 Delivery (due 2026-10-10). Contact: E025.
+    why: [confidential decision] -> ... 1 step(s) hidden ... -> W089 Delivery (yours)
+[98] pending      act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W009 Delivery (due 2026-09-16). Contact: E025.
+    why: [confidential decision] -> ... 1 step(s) hidden ... -> W009 Delivery (yours)
+[109] pending      act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W069 Delivery (due 2026-10-04). Contact: E025.
+    why: [confidential decision] -> ... 2 step(s) hidden ... -> W069 Delivery (yours)
+[117] pending      act      Scope change B033: action required
+    Revise scope and deliverables of W089 Delivery (due 2026-10-10). Decision B033 by E005: Scope change: Build for program 09; revise agreed deliverable and review obligations.
+    why: Decision B033 -> W082 Build -> W083 QA -> W089 Delivery (yours)
+[132] pending      act      Reschedule B037: action required
+    Reschedule W009 Delivery (due 2026-09-16). Decision B037 by E006: Reschedule: Build for program 01; revise agreed deliverable and review obligations.
+    why: Decision B037 -> W002 Build -> W003 QA -> W009 Delivery (yours)
+[139] withdrawn    act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W029 Delivery (due 2026-09-22). Contact: E025.
+    why: [confidential decision] -> ... 2 step(s) hidden ... -> W029 Delivery (yours)
+[142] pending      withdraw Earlier instruction withdrawn (confidential decision)
+    A confidential decision you were notified about has been reversed. Stand down on: W029 Delivery (due 2026-09-22). Confirm with your manager (E025).
+    why: [confidential decision] -> ... 2 step(s) hidden ... -> W029 Delivery (yours)
+[152] pending      act      Cancel B043: action required
+    Stop work on and wind down W069 Delivery (due 2026-10-04). Decision B043 by E006: Cancel: Build for program 07; apply revised operational instruction.
+    why: Decision B043 -> W062 Build -> W063 QA -> W069 Delivery (yours)
+[176] withdrawn    act      Reschedule B049: action required
+    Reschedule W009 Delivery (due 2026-09-16). Decision B049 by E003: Reschedule: Scope for program 01; move milestone by 5 working days.
+    why: Decision B049 -> W001 Scope -> W002 Build -> W003 QA -> W009 Delivery (yours)
+[183] pending      withdraw Decision B049 reversed: instruction withdrawn
+    Withdraw the earlier instruction for W009 Delivery (due 2026-09-16). Reverse: Scope for program 01; reverse B049 and withdraw prior instructions.
+    why: Decision B049 -> W001 Scope -> W002 Build -> W003 QA -> W009 Delivery (yours)
+[189] pending      act      Cancel B051: action required
+    Stop work on and wind down W029 Delivery (due 2026-09-22). Decision B051 by E005: Cancel: Build for program 03; apply revised operational instruction.
+    why: Decision B051 -> W022 Build -> W023 QA -> W029 Delivery (yours)
+[196] pending      act      Scope change B052: action required
+    Revise scope and deliverables of W039 Delivery (due 2026-09-25). Decision B052 by E006: Scope change: Build for program 04; revise agreed deliverable and review obligations.
+    why: Decision B052 -> W032 Build -> W033 QA -> W039 Delivery (yours)
+[200] pending      act      Action required on a confidential decision
+    Details of this decision are withheld. Review your work item and confirm any change with your manager. Affected work: W069 Delivery (due 2026-10-04). Contact: E025.
+    why: [confidential decision] -> ... 1 step(s) hidden ... -> W069 Delivery (yours)
+[208] pending      act      Suspend B057: action required
+    Put on hold W089 Delivery (due 2026-10-10). Decision B057 by E002: Suspend: Scope for program 09; apply revised operational instruction.
+    why: Decision B057 -> W081 Scope -> W082 Build -> W083 QA -> W089 Delivery (yours)

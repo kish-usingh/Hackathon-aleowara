@@ -1,0 +1,10 @@
+PASS Drafts and unapproved proposals create no actions or recipient emails
+PASS Everyone told owns an open affected item (closed work never notifies)
+PASS Reversals withdraw exactly the referenced actions and notify exactly their holders
+PASS No confidential decision text, type or author reaches Internal clearance (ledger and email)
+PASS Every approval followed four-eyes (not the author, a manager, cleared)
+PASS Confirmation to the decision maker is sent after all recipient emails
+PASS Every recipient email matches a ledger action for that person
+PASS No email is stuck in 'failed' without a retry path
+
+Self-check: ALL PASSED

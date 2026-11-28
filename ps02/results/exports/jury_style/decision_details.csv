@@ -1,0 +1,25 @@
+decision_id,outcome,work_id,deliverable,department,owner_id,work_status,ring,impact,owner_emailed,version_sent
+J01,applied,W002,Build,Engineering,E006,Open,0,decision's own work,yes,full
+J01,applied,W003,QA,Engineering,E006,Open,1,direct,yes,full
+J01,applied,W006,Support training,Support,E017,Open,1,direct,yes,full
+J01,applied,W010,Security review,Security,E029,Open,1,direct,yes,full
+J01,applied,W009,Delivery,Operations,E026,Open,2,indirect,yes,full
+J01,applied,W004,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+J01,applied,W005,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+J02,applied,W030,Security review,Security,E030,Open,0,decision's own work,yes,full
+J02,applied,W024,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+J02,applied,W025,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+J02,applied,W026,Support training,Support,E018,Open,2,indirect,yes,redacted
+J04,reversal_applied,W002,Build,Engineering,E006,Open,0,decision's own work,yes,full
+J04,reversal_applied,W003,QA,Engineering,E006,Open,1,direct,yes,full
+J04,reversal_applied,W006,Support training,Support,E017,Open,1,direct,yes,full
+J04,reversal_applied,W010,Security review,Security,E029,Open,1,direct,yes,full
+J04,reversal_applied,W009,Delivery,Operations,E026,Open,2,indirect,yes,full
+J04,reversal_applied,W004,Launch assets,Marketing,E012,Open,2,indirect,yes,full
+J04,reversal_applied,W005,Sales enablement,Sales,E014,Open,3,indirect,yes,full
+J05,reversal_applied,W030,Security review,Security,E030,Open,0,decision's own work,yes,full
+J05,reversal_applied,W024,Launch assets,Marketing,E012,Open,1,direct,yes,redacted
+J05,reversal_applied,W025,Sales enablement,Sales,E015,Open,2,indirect,yes,redacted
+J05,reversal_applied,W026,Support training,Support,E018,Open,2,indirect,yes,redacted
+J07,applied,W048,Contract,Legal,E023,Open,0,decision's own work,yes,full
+J07,applied,W049,Delivery,Operations,E027,Closed,1,direct,no (work already closed),

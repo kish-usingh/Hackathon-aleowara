@@ -1,0 +1,6 @@
+{
+  "decisions": 60,
+  "mean_wi_f1": 1.0,
+  "mean_recipient_f1": 1.0,
+  "exact_matches": 60
+}

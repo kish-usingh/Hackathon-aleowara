@@ -1,0 +1,26 @@
+From: Ripple <ripple@ripple.example>
+To: e030@ripple.example
+Subject: Confirmed: reversal B010 executed, 3 people notified
+Date: Sat, 28 Nov 2026 11:56:21 -0000
+Message-ID: <179586698198.68065.9988233386170263594@ripple.example>
+X-Ripple-Kind: confirmation
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello E030 (Security Associate),
+
+Your reversal B010 was approved by E028 (Security Manager) and has been carri=
+ed out.
+
+Emails delivered to the affected people BEFORE this confirmation:
+  [sent  ] E012 (Marketing Associate)  [redacted version]
+  [sent  ] E015 (Sales Associate)  [redacted version]
+  [sent  ] E030 (Security Associate)
+
+Summary:
+  - Work items affected: 4 (ring 0: 1 =C2=B7 ring 1: 1 =C2=B7 ring 2: 2)
+  - People emailed: 3 of 30 (27 not disturbed)
+  - Got a redacted version (details withheld): E012, E015
+  - Not emailed (work already closed): W076 -> E017
+  - Waiting for acknowledgement: 3

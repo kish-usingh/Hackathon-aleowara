@@ -1,0 +1,106 @@
+[
+  {
+    "decision_id": "J01",
+    "outcome": "applied",
+    "work_item_ids": [
+      "W002",
+      "W003",
+      "W006",
+      "W010",
+      "W009",
+      "W004",
+      "W005"
+    ],
+    "recipient_ids": [
+      "E006",
+      "E012",
+      "E014",
+      "E017",
+      "E026",
+      "E029"
+    ],
+    "note": ""
+  },
+  {
+    "decision_id": "J02",
+    "outcome": "applied",
+    "work_item_ids": [
+      "W030",
+      "W024",
+      "W025",
+      "W026"
+    ],
+    "recipient_ids": [
+      "E012",
+      "E015",
+      "E018",
+      "E030"
+    ],
+    "note": ""
+  },
+  {
+    "decision_id": "J03",
+    "outcome": "draft_logged",
+    "work_item_ids": [],
+    "recipient_ids": [],
+    "note": "Draft recorded; no work items, no notifications (R1)."
+  },
+  {
+    "decision_id": "J04",
+    "outcome": "reversal_applied",
+    "work_item_ids": [
+      "W002",
+      "W003",
+      "W006",
+      "W010",
+      "W009",
+      "W004",
+      "W005"
+    ],
+    "recipient_ids": [
+      "E006",
+      "E012",
+      "E014",
+      "E017",
+      "E026",
+      "E029"
+    ],
+    "note": ""
+  },
+  {
+    "decision_id": "J05",
+    "outcome": "reversal_applied",
+    "work_item_ids": [
+      "W030",
+      "W024",
+      "W025",
+      "W026"
+    ],
+    "recipient_ids": [
+      "E012",
+      "E015",
+      "E018",
+      "E030"
+    ],
+    "note": ""
+  },
+  {
+    "decision_id": "J06",
+    "outcome": "reversal_noop",
+    "work_item_ids": [],
+    "recipient_ids": [],
+    "note": "target was only a draft"
+  },
+  {
+    "decision_id": "J07",
+    "outcome": "applied",
+    "work_item_ids": [
+      "W048",
+      "W049"
+    ],
+    "recipient_ids": [
+      "E023"
+    ],
+    "note": ""
+  }
+]

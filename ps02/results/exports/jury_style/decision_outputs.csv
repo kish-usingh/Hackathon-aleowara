@@ -1,0 +1,8 @@
+decision_id,outcome,work_item_ids,recipient_ids
+J01,applied,W002;W003;W006;W010;W009;W004;W005,E006;E012;E014;E017;E026;E029
+J02,applied,W030;W024;W025;W026,E012;E015;E018;E030
+J03,draft_logged,,
+J04,reversal_applied,W002;W003;W006;W010;W009;W004;W005,E006;E012;E014;E017;E026;E029
+J05,reversal_applied,W030;W024;W025;W026,E012;E015;E018;E030
+J06,reversal_noop,,
+J07,applied,W048;W049,E023
