@@ -91,6 +91,14 @@ def cmd_preflight(args) -> int:
     return 0 if go else 1
 
 
+def cmd_sensitivity(args) -> int:
+    from .sensitivity import analyze_sensitivity, format_sensitivity_markdown
+    ds = load_dataset(args.workbook)
+    rows = analyze_sensitivity(ds)
+    print(format_sensitivity_markdown(rows))
+    return 0
+
+
 def cmd_show(args) -> int:
     ds = load_dataset(args.workbook)
     d = ds.decisions_by_id.get(args.decision)
@@ -242,6 +250,8 @@ def main(argv=None) -> int:
     sp = sub.add_parser("preflight", help="run pre-demo checks (Python, packages, workbook, fast tests, jury sample, port 8501)")
     sp.add_argument("--port", type=int, default=8501, help="Streamlit port to check (default 8501)")
     sp.set_defaults(fn=cmd_preflight)
+    sp = sub.add_parser("sensitivity", help="quantify how alternative readings of ambiguous rules affect the 60 practice decisions")
+    sp.set_defaults(fn=cmd_sensitivity)
     args = ap.parse_args(argv)
     try:
         return args.fn(args)

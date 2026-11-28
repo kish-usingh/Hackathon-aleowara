@@ -272,6 +272,13 @@ Full list is in requirement.md section 6. The ones most likely to matter:
   - Jury path: a reversal's sets are the referenced decision's sets. Reversal of a draft / of a reversal / a second reversal returns empty sets.
   - The decider is not excluded and managers are not added to recipients. Only owners of open affected items are notified.
   - Order of processing is file order, not timestamp order.
+  - Quantified sensitivity across the 60 practice decisions (`python -m ripple sensitivity`, also written to `results/evaluation_report.md`):
+      (a) work-item set contains only Open items -> changes work-item set on 23/60 decisions (recipient set 0/60);
+      (b) decision maker excluded from recipients -> changes recipient set on 52/60 decisions (work-item set 0/60);
+      (c) decision maker's manager added to recipients -> changes recipient set on 54/60 decisions (work-item set 0/60);
+      (d) reversal of a draft returns the referenced decision's scope -> changes 0/60 practice decisions (none of the 6 practice reversals target a draft; relevant for unseen tests);
+      (e) timestamp order instead of file order -> changes 0/60 practice decisions (the practice sheet is already chronological).
+    All five toggles are isolated parameters on `Engine` / `recipients_of` / `order_decisions` with default behaviour unchanged.
   - The approval policy (author's manager, four-eyes, clearance) is OUR design; the workbook has no approval data.
   - Email is simulated by default with synthetic addresses. Real SMTP is opt-in and has only been tested against a stub, not a live server.
     Before using it, point it at a local debugging server (MailHog) or an inbox you own. Nothing in the repo sends email by itself.

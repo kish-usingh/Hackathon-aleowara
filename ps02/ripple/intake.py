@@ -53,9 +53,24 @@ OUTCOMES = {
 
 
 class Engine:
-    def __init__(self, ds: Dataset, db_path: str = ":memory:", *, fresh: bool = False, translator=None):
+    def __init__(
+        self,
+        ds: Dataset,
+        db_path: str = ":memory:",
+        *,
+        fresh: bool = False,
+        translator=None,
+        open_work_only: bool = False,
+        exclude_decider: bool = False,
+        add_decider_manager: bool = False,
+        reverse_draft_returns_scope: bool = False,
+    ):
         self.ds = ds
         self.translator = translator  # optional: department-specific task wording (never changes who is told)
+        self.open_work_only = open_work_only
+        self.exclude_decider = exclude_decider
+        self.add_decider_manager = add_decider_manager
+        self.reverse_draft_returns_scope = reverse_draft_returns_scope
         if fresh and db_path != ":memory:":
             import os
             for suffix in ("", "-wal", "-shm"):
@@ -151,12 +166,18 @@ class Engine:
             self._event(d.decision_id, "rejected", f"unknown root_work_id {d.root_work_id!r}")
             return Outcome(d.decision_id, "rejected", note=f"unknown root work item {d.root_work_id!r}")
         impact = propagate(self.ds, d.root_work_id)
-        groups = recipients_of(self.ds, impact)
+        groups = recipients_of(
+            self.ds,
+            impact,
+            exclude_decider=d.decider_id if self.exclude_decider else None,
+            add_decider_manager_for=d.decider_id if self.add_decider_manager else None,
+        )
+        work_ids = [w for w in impact.work_ids if self.ds.work_items[w].is_open] if self.open_work_only else impact.work_ids
         for rid, items in groups.items():  # one consolidated action per recipient (dedupe)
             self._add_action(d, rid, "act", items)
-        self._save(d, APPROVED, impact.work_ids, groups.keys())
-        self._event(d.decision_id, "applied", f"{len(impact.work_ids)} items, {len(groups)} recipients")
-        return Outcome(d.decision_id, "applied", impact.work_ids, list(groups))
+        self._save(d, APPROVED, work_ids, groups.keys())
+        self._event(d.decision_id, "applied", f"{len(work_ids)} items, {len(groups)} recipients")
+        return Outcome(d.decision_id, "applied", work_ids, list(groups))
 
     def _reversal(self, d: Decision, row) -> Outcome:
         if row and row["state"] == REVERSAL:
@@ -190,6 +211,20 @@ class Engine:
             return Outcome(d.decision_id, "rejected", note=f"reversal target {target_id} not found")
         state = trow["state"]
         if state != APPROVED:
+            if state == DRAFT and self.reverse_draft_returns_scope:
+                target = Decision(**json.loads(trow["payload"]))
+                if target.root_work_id and target.root_work_id in self.ds.work_items:
+                    imp = propagate(self.ds, target.root_work_id)
+                    groups = recipients_of(
+                        self.ds,
+                        imp,
+                        exclude_decider=target.decider_id if self.exclude_decider else None,
+                        add_decider_manager_for=target.decider_id if self.add_decider_manager else None,
+                    )
+                    wids = [w for w in imp.work_ids if self.ds.work_items[w].is_open] if self.open_work_only else imp.work_ids
+                    recips = list(groups)
+                    self._save(d, REVERSAL, wids, recips)
+                    return Outcome(d.decision_id, "reversal_applied", wids, recips, note="draft target scope returned")
             reason = {DRAFT: "target was only a draft", REVERSED: "target already reversed",
                       REVERSAL: "target is itself a reversal", REJECTED: "target was rejected"}[state]
             self._save(d, REVERSAL)
