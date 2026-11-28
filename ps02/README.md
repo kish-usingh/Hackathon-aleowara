@@ -128,11 +128,11 @@ Everything else is the Python standard library (`sqlite3`, `csv`, `json`, `argpa
 
 ## Team and contributions
 
-| Member | Role | What they built |
+| Member (GitHub user) | Role | Concrete deliverables (files, commits) |
 |---|---|---|
-| _(name)_ | | |
-| _(name)_ | | |
-| _(name)_ | | |
-| _(name)_ | | |
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
 
 More: `PROJECT_GUIDE.txt` (how it works, how to run, demo script, what to do if the data changes, likely jury questions), `requirement.md`, `build-plan.md`.

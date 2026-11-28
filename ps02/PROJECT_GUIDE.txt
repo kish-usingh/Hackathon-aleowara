@@ -361,11 +361,16 @@ If no decision in the data affects at least two people, the demo says so and "Tr
 
 11. CONTRIBUTION AND DISCLOSURE (book p.16)
 ------------------------------------------
-Team roles (fill in before submission):
-  Member 1: ______  role: ______
-  Member 2: ______  role: ______
-  Member 3: ______  role: ______
-  Member 4: ______  role: ______
+Team roles (fill in before submission — run `python scripts/contributions.py` to list commits and files touched per author):
+
+| Member (GitHub user) | Role | Concrete deliverables (files, commits) |
+|---|---|---|
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
+| TODO-HUMAN | TODO-HUMAN | TODO-HUMAN |
+
+Note to the team: each member should make real commits under their own git identity for work they actually do so individual contributions are demonstrable in `git log` during the technical defence. Never fabricate or backdate commit history.
 
 Third-party libraries: pandas 3.1.1, openpyxl 3.1.5, streamlit 1.67.0, pytest 9.2.0 (open source).
 Standard library: sqlite3, csv, json, argparse, dataclasses, email, smtplib.
