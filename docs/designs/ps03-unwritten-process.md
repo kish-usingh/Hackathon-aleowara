@@ -86,18 +86,16 @@ data ships **no answer key** (no expected path, elapsed or longest-wait columns)
 ### Package layout
 ```
 ps03/
-  config.py       DomainConfig built from the SOP + Policies tabs; thresholds
-  load.py         read workbook or jury file, validate schema
-  reconstruct.py  P1 pairing and ordering -> activity instances and paths
-  timing.py       P2 waits, processing time, elapsed, longest wait
-  conformance.py  labels and harm class per case
-  optimize.py     minutes lost per issue type, what-ifs
-  ledger.py       Finding objects
-  score.py        per-case output table + CSV export
-  cli.py          `python -m ps03 score <file> --domain <workbook>`
-app.py            Streamlit UI (imports ps03 only)
+  domain.py   load_tables(): find Cases / Event_Log / SOP by column signature in any .xlsx
+              sheet or .csv; Domain config from SOP + Policies; thresholds      (owner P1)
+  engine.py   instances(): P1 pairing, ordering, P2 wait, processing, flags;
+              cases(): path, elapsed, longest wait. Sole owner of both tables  (owner P2)
+  assess.py   labels + harm class, savings / what-ifs, ledger Findings          (owner P3)
+  cli.py      `python -m ps03 score <file> --domain <workbook>` -> CSV          (owner P4)
+app.py        Streamlit UI (imports ps03 only)                                  (owner P4)
 tests/
 ```
+(Structure per eng review D1: one module per owner, one owner per table.)
 Every public function returns `(DataFrame, list[Finding])`.
 `Finding(id, part, claim, metric, n_cases, event_ids, label, caveat, data_needed)`.
 Counts and measured times are `evidence`; any projected saving or causal reading is `assumption`
@@ -156,14 +154,14 @@ Labels per case (a case can carry several):
 | `incomplete` | status = In progress | not assessed |
 | `other_deviation` | anything left that matches neither route | investigate |
 
-- `repeat_step` is reported as "repeat approval" when the repeated activity's name contains
-  "approval" or "review", matching the jury's pattern name without hardcoding a domain.
+- `repeat_step` carries the repeated activity (e.g. `repeat_step: Assign`); the UI groups all
+  repeat_step labels under the jury's "repeat approval" pattern name (eng review D4).
 - The harm class of a case is the most severe of its labels (harmful > investigate > inefficiency >
   beneficial > conforming); `incomplete` cases are never harmful by P4. More than one deviation
   label adds `combined`.
-- `QUEUE_DELAY_MIN` is computed once from the chosen domain's public log (the low point between the
-  normal waits and the injected long waits in the wait histogram; checked by hand at build time),
-  stored in config, and reused unchanged for jury files.
+- `QUEUE_DELAY_MIN = 480` minutes, fixed for every domain and the jury file. Measured: normal waits
+  are at most 373-385 min and injected delays at least 643-740 min in all four public logs
+  (eng review D3).
 
 ### Optimization (`optimize.py`)
 - Minutes lost per issue type, from the log (evidence): the wait + processing of every extra
@@ -182,8 +180,10 @@ harm_class, flags, evidence_event_ids`. CSV export with a configurable column ma
 names are an open question). The CLI and the UI call the same function.
 
 ### New-case handling
-A jury file may contain only Event_Log and Cases. SOP, Policies and thresholds come from the
-chosen domain's public workbook unless the upload includes its own SOP tab. Unknown activities and
+A jury file may contain only Event_Log and Cases, under any sheet names, as .xlsx or .csv.
+`load_tables()` identifies each table by its column set, never by sheet name (eng review D2).
+SOP, Policies and thresholds come from the chosen domain's public workbook unless the upload
+includes its own SOP table. Unknown activities and
 schema defects are flagged per case, never fatal.
 
 ### UI (`app.py`)
@@ -215,10 +215,10 @@ No answer key ships with the data, so:
 ## 24h Plan (4 people)
 | Hours | P1 | P2 | P3 | P4 |
 |---|---|---|---|---|
-| 0-2 | load + config | reconstruct | timing | hand-labeled key (16 cases) |
-| 2-8 | data-quality flags, tests | conformance labels | queue threshold, tests | Streamlit skeleton |
-| 8-12 | score.py + CLI | harm classes, combined | optimize.py | UI tabs on real output |
-| 12-16 | cross-domain run | ledger findings | recommendations | Score new cases tab |
+| 0-2 | agree `instances` / `cases` schemas; domain.load_tables | engine.instances | assess label stubs | hand-labeled key (16 cases) |
+| 2-8 | data-quality flags, tests | engine.cases + timing tests | labels + harm class, tests | Streamlit skeleton on stub data |
+| 8-12 | cli.py score + CSV | hand key 16/16 | savings + what-ifs | UI tabs on real output |
+| 12-16 | cross-domain run | edge-case fixes | ledger findings, recommendations | Score new cases tab |
 | 16-20 | failure tests | fix key mismatches | README architecture | demo flow |
 | 20-24 | freeze, rehearse the 8-minute demo, contribution and tool disclosure |
 
@@ -250,3 +250,215 @@ dependencies, evaluation evidence, roles and tool disclosure (Claude Code, gstac
   code. Both times that avoided building on the wrong thing.
 - You asked "what do you think is best" and then committed straight away. That speed is what the
   24-hour clock needs.
+
+---
+
+# Eng Review (/plan-eng-review, 2026-11-28)
+Target: `docs/designs/ps03-unwritten-process.md` (this file). Evidence: the four PS03 workbooks,
+probed with pandas (`.venv`). No code exists yet; every path below is proposed.
+
+## Scope Challenge
+- **What already exists:** nothing in the repo besides docs. pandas covers pairing, sorting and
+  timing (`pivot_table` on `(case_id, step_instance)` + `groupby().shift()`); Streamlit covers
+  upload/tables/download; pytest covers tests. pm4py is not needed for any scored output.
+- **Minimum change:** the per-case table (path, elapsed, longest wait) plus labels and the ledger.
+  Process-map image is the only deferrable item (optional pm4py).
+- **Complexity:** 10 proposed files in `ps03/` + `app.py` + tests, 2+ new modules. Gate trips;
+  structure question D1.
+- **Search:** no new infrastructure or concurrency; skipped. [Layer 1: pandas/Streamlit/pytest]
+- **TODOS.md:** none exists.
+
+### Reality rows
+| Premise | Claim | Receipt | Verdict |
+|---|---|---|---|
+| P1 pairing works | every Start has a Complete with the same step_instance | probe: 0 open steps, all 4 domains | true [measured] |
+| Order | step_instance order equals Start order | probe: 100% of cases, CD + IT | true [measured] |
+| Ties | no duplicate timestamps in a case | probe: 0 in all 4 | true [measured] |
+| Minutes | timestamps are whole minutes | probe: 0 non-zero seconds | true [measured] |
+| Queue delay | normal waits and injected delays separate cleanly | probe: normal max 373-385, injected min 643-740, all 4 | true [measured] |
+| Repeat approval | the repeated step is always an approval | IT incident repeats `Assign` | false [measured] |
+| Elapsed start | key measures elapsed from opened_at | not in workbook | unverified |
+| Jury file shape | jury file has sheets named Cases / Event_Log | book p.17: "copy only the held-out input tabs" | unverified |
+
+REALITY: premise-table finding 2 unverified (elapsed start, jury sheet names) design doc "Open Questions"
+REALITY: already-done pass no remote, no prior code; git log shows docs only (4f4ec9d)
+REALITY: surface-check pass only new CLI `python -m ps03 score` is proposed; no existing command relied on
+REALITY: binding-decisions pass decision log: PS-03, one engine across four domains; plan follows it
+REALITY: numbers finding plan said "computed low point"; measured fixed gap 385 to 640 min -> D3
+REALITY: deferred-asks pass no linked issue; book requirements all mapped in benchmark table
+REALITY: pr-count pass single local repo, no PR flow during the event
+
+## 1. Architecture
+```
+ workbook / jury file (.xlsx any sheet names, or .csv)
+        |
+   domain.py  load_tables() -> detect Cases / Event_Log / SOP by column signature
+        |      Domain(standard, alternative, controls, alt_only, final, thresholds)
+        v
+   engine.py  instances(): pair (case_id, step_instance) -> start, complete,
+        |      wait (P2, first = opened_at), proc, flags
+        |      cases(): path, elapsed_minutes, longest_wait_{activity,minutes}
+        v
+   assess.py  label(case) -> labels + harm_class (P3, P4, P5)
+        |      savings() -> minutes lost, fast-path comparison
+        |      ledger() -> Finding(evidence|assumption, n, event_ids)
+        v
+   cli.py  score <file> --domain <workbook> -> CSV     app.py (Streamlit tabs)
+```
+- [INFORMATIONAL] (confidence: 8/10) design doc "Package layout" (`config.py`, `load.py`,
+  `reconstruct.py`, `timing.py`, `conformance.py`, `optimize.py`, `ledger.py`, `score.py`,
+  `cli.py`): split by execution order (red flag 3, temporal decomposition). The pairing table is
+  written by `reconstruct.py` and extended by `timing.py` (red flag 5, split ownership). Second
+  shape above: 4 modules, one owner each, one owner for the instances table. -> D1
+- [CRITICAL] (confidence: 7/10) design doc "New-case handling": "A jury file may contain only
+  Event_Log and Cases". Book p.17 says judges copy held-out input tabs from
+  `JURY_ONLY_Validation.xlsx`, which covers all four tracks, so sheet names are unknown. A loader
+  keyed on sheet names fails on stage. -> D2
+- Failure path: a jury file without the Cases tab has no opened_at; the plan's fallback (first
+  Start, flagged) changes elapsed and first wait. Covered by the plan; the flag must show in the
+  CSV. Accepted as part of D2's tests.
+- Security: local-only, upload parsed by openpyxl/pandas, no eval, no network. No findings.
+- Distribution: local run, `requirements.txt`; no CI needed for the event. No findings.
+
+## 2. Code quality
+- [INFORMATIONAL] (confidence: 9/10) design doc "Conformance": "reported as 'repeat approval'
+  when the repeated activity's name contains 'approval' or 'review'". IT incident repeats `Assign`
+  (`Report > Triage > Assign > Assign > ...`, 25 cases), so the heuristic mislabels it. The key
+  scores path, elapsed and longest wait, not labels, so this is presentation only. -> D4
+- [INFORMATIONAL] (confidence: 9/10) design doc "Conformance": "`QUEUE_DELAY_MIN` is computed once
+  ... (the low point between the normal waits and the injected long waits ...)". The gap is fixed
+  and identical in all four domains (normal <= 385 min, injected >= 643 min). A computed threshold
+  can move on a 25-case jury file; a constant cannot. -> D3
+- Edge cases already covered by the plan: orphan Complete, open Start, overlap clamp, unknown
+  activity, missing columns, In progress (P4). No further gaps.
+
+## 3. Tests
+Framework: none yet; plan proposes pytest (no decision needed; standard for Python).
+```
+CODE PATHS                                         USER FLOWS
+[+] domain.load_tables                             [+] Score jury file (CLI + UI)
+  |- [GAP] sheets found by column signature          |- [GAP] [->E2E] upload xlsx -> table -> CSV
+  |- [GAP] CSV input                                 |- [GAP] file with no Cases tab -> flagged rows
+  |- [GAP] missing required column -> clear error    `- [GAP] unknown activity -> flagged, no crash
+  `- [GAP] SOP parsed: routes, control, alt_only   [+] Switch domain in UI
+[+] engine.instances / cases                         `- [GAP] all 4 workbooks render every tab
+  |- [GAP] shuffled rows -> identical output
+  |- [GAP] wait first step = Start - opened_at
+  |- [GAP] overlap -> wait 0 + flag
+  |- [GAP] open Start / orphan Complete flags
+  `- [GAP] 16-case hand key exact (path, elapsed, longest wait)
+[+] assess.label
+  |- [GAP] each label: standard, authorized/unauthorized alt, repeat, rework,
+  |        missing_control, control_pending, queue_delay (>480), incomplete, combined
+  `- [GAP] unauthorized alternative (no public case: fixture flips route_authorization)
+[+] assess.savings / ledger
+  `- [GAP] every Finding has n_cases > 0, event_ids, label
+COVERAGE: 0/19 (no code yet) | all gaps are required proof of approved behavior
+```
+Tests to create (`tests/`): `test_domain.py`, `test_engine.py` (table-driven, plus the hand key
+as a fixture `tests/key_client_delivery.csv`), `test_assess.py` (one row per label, plus the
+unauthorized fixture), `test_cross_domain.py` (all four workbooks: 125 paths each, every label
+seen, no unknown activities), `test_cli.py` (score a copy of Event_Log with renamed sheets).
+Value: protects=exact path/elapsed/longest-wait per case; fails_when=pairing, ordering or P2 anchor changes; why_new=no tests exist; seam=none; no_claim=jury elapsed definition (unverified)
+Test plan artifact: `~/.gstack/projects/hackathon/shashikantnirala-main-eng-review-test-plan-*.md`.
+
+## 4. Performance
+2,000 events per domain; every operation is a vectorised pandas call. Only cost is
+`pd.read_excel` (about 1 s per workbook): wrap loads in `st.cache_data`. No other findings.
+
+## NOT in scope
+- pm4py process-map image: optional polish after hour 16.
+- Predicting fast-path eligibility beyond the stated assumption rule: no eligibility data exists.
+- Hosting/deployment: local run is allowed by the rules.
+
+## Failure modes
+| Path | Realistic failure | Handled | Visible |
+|---|---|---|---|
+| load | jury sheet names differ | D2 | error names missing tables |
+| load | Cases tab absent | flag + first-Start fallback | flag column in CSV |
+| engine | elapsed definition differs from key | `ELAPSED_START` config | both values shown |
+| assess | unseen activity name | `unknown_activity` flag | flag column |
+| cli | wrong domain chosen | auto-detect by SOP overlap, warn on <80% | warning line |
+No silent failure without a test or handling. Critical gaps: 0.
+
+## Parallelization
+| Step | Modules | Depends on |
+|---|---|---|
+| Domain + loader | ps03/domain | - |
+| Engine | ps03/engine | domain (interface only) |
+| Assess + ledger | ps03/assess | engine output columns |
+| CLI + UI | ps03/cli, app | all three (stub data first) |
+| Hand key | tests/ | - |
+Lanes: A domain (P1), B engine (P2), C assess (P3), D app/cli + key (P4). Agree the two
+DataFrame schemas (`instances`, `cases`) at hour 0, then all four run in parallel; merge at hour 8.
+
+## Implementation Tasks
+- [ ] **T1 (P1, human: ~3h / CC: ~20min)** — domain — load tables by column signature, xlsx or CSV
+  - Surfaced by: Architecture, jury file shape (D2)
+  - Files: ps03/domain.py, tests/test_domain.py
+  - Verify: `pytest tests/test_domain.py`
+- [ ] **T2 (P1, human: ~4h / CC: ~30min)** — engine — instances + per-case table per P1/P2
+  - Surfaced by: Tests, engine gaps
+  - Files: ps03/engine.py, tests/test_engine.py, tests/key_client_delivery.csv
+  - Verify: hand key 16/16 exact
+- [ ] **T3 (P1, human: ~4h / CC: ~30min)** — assess — labels, harm class, QUEUE_DELAY_MIN=480, savings, ledger
+  - Surfaced by: Code quality D3, D4; Tests, assess gaps
+  - Files: ps03/assess.py, tests/test_assess.py
+  - Verify: `pytest tests/test_assess.py`, unauthorized fixture passes
+- [ ] **T4 (P1, human: ~3h / CC: ~20min)** — cli/app — score command, Streamlit tabs, CSV download
+  - Surfaced by: Tests, user flows
+  - Files: ps03/cli.py, app.py, tests/test_cli.py
+  - Verify: `python -m ps03 score <renamed-sheets copy>` writes 125 rows
+- [ ] **T5 (P2, human: ~1h / CC: ~10min)** — tests — cross-domain run
+  - Surfaced by: Tests, unseen-data adaptability
+  - Files: tests/test_cross_domain.py
+  - Verify: all four workbooks pass
+
+## Decision ledger
+### R1: package structure (D1)
+State: approved. Actual answer: "Smaller arrangement" (D1, 2026-11-28). Accepted scope: 4 modules
+domain / engine / assess / cli + app.py, same features and tests.
+### R2: loader finds tables by column signature (D2)
+State: approved. Actual answer: "A) Detect by columns" (D2). Accepted scope: column-signature
+detection for .xlsx and .csv, clear missing-table error, renamed-sheets test.
+### R3: QUEUE_DELAY_MIN (D3)
+State: approved. Actual answer: "A) Fixed 480 min" (D3). Accepted scope: constant 480 with the
+measured gap documented.
+### R4: repeat label naming (D4)
+State: approved. Actual answer: "A) repeat_step (activity)" (D4). Accepted scope: label carries
+the activity; UI groups under "repeat approval".
+
+Approval readiness: PASS (R1-R4, answers D1-D4).
+
+## Completion summary
+- Step 0: Scope Challenge — scope accepted as-is (smaller arrangement keeps every feature)
+- Reality rows: 7/7 emitted, 2 unverified premises (elapsed start, jury sheet names; D2 covers the second)
+- Architecture Review: 2 issues found (structure, jury loader)
+- Code Quality Review: 2 issues found (queue threshold, repeat label)
+- Test Review: diagram produced, 19 gaps identified (no code yet; all required proof)
+- Performance Review: 0 issues found (cache workbook loads)
+- NOT in scope: written
+- What already exists: written
+- TODOS.md updates: 0 items proposed
+- Failure modes: 0 critical gaps flagged
+- Unresolved decisions: 0 in this review
+- Outside voice: codex not installed; native fallback skipped to keep the time box (unavailable)
+- Parallelization: 4 lanes, 4 parallel / 0 sequential after the hour-0 schema agreement
+- Lake Score: 2/2
+
+Unresolved question for the organizers (not a review decision): does elapsed start at opened_at?
+
+## GSTACK REVIEW REPORT
+
+| Review | Trigger | Why | Runs | Status | Findings |
+|--------|---------|-----|------|--------|----------|
+| CEO Review | `/plan-ceo-review` | Scope & strategy | 0 | — | skipped by user (time box) |
+| Outside Review | codex | Independent 2nd opinion | 0 | unavailable | codex not installed |
+| Eng Review | `/plan-eng-review` | Architecture & tests (required) | 1 | issues_open | 4 issues, 0 critical gaps |
+| Design Review | `/plan-design-review` | UI/UX gaps | 0 | — | — |
+| DX Review | `/plan-devex-review` | Developer experience gaps | 0 | — | — |
+
+- **OUTSIDE COVERAGE:** codex, plan-review, unavailable (not installed), 0 findings.
+- **VERDICT:** ENG REVIEWED, all 4 findings resolved by approved changes; ready to implement.
+
+NO UNRESOLVED DECISIONS
