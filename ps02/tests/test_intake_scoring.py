@@ -5,7 +5,7 @@ import pytest
 
 from ripple.cli import main
 from ripple.evaluate import read_key, score_against_key
-from ripple.export import detail_rows, impact_label, write_csv
+from ripple.export import COLUMNS, aggregate_efficiency, detail_rows, impact_label, notification_efficiency, write_csv
 from ripple.intake import Engine
 from ripple.model import order_decisions, parse_decision
 
@@ -87,3 +87,42 @@ def test_cli_run_writes_detail_file_and_score_command(tmp_path, capsys):
     bad = tmp_path / "bad.csv"
     bad.write_text("decision_id,work_item_ids,recipient_ids\nB001,W999,E999\n")
     assert main(["score", "--key", str(bad)]) == 1
+
+
+def test_notification_efficiency_on_approved_draft_and_reversal(ds):
+    e = Engine(ds)
+    # Approved decision B008 notifies 3 of 30 employees (90.0% fewer than company-wide broadcast)
+    o_app = e.submit(ds.decisions_by_id["B008"])
+    eff_app = notification_efficiency(len(o_app.recipient_ids), len(ds.employees), o_app.outcome)
+    assert eff_app["notified_count"] == 3 and eff_app["total_employees"] == 30
+    assert eff_app["fewer_than_broadcast_pct"] == 90.0
+    assert eff_app["label"] == "notified 3 of 30 (90.0% fewer people than a company-wide broadcast)"
+
+    # Draft decision B009 shows "0 of 30, nothing sent"
+    o_drf = e.submit(ds.decisions_by_id["B009"])
+    eff_drf = notification_efficiency(len(o_drf.recipient_ids), len(ds.employees), o_drf.outcome)
+    assert eff_drf["notified_count"] == 0
+    assert eff_drf["label"] == "0 of 30, nothing sent"
+
+    # Reversal decision B010 reverses B008 and notifies the same 3 of 30 holders
+    o_rev = e.submit(ds.decisions_by_id["B010"])
+    eff_rev = notification_efficiency(len(o_rev.recipient_ids), len(ds.employees), o_rev.outcome)
+    assert eff_rev["notified_count"] == 3
+    assert eff_rev["label"] == "notified 3 of 30 (90.0% fewer people than a company-wide broadcast)"
+
+    # Reversal of a draft (no-op) shows 0 of 30
+    o_noop = e.submit(parse_decision({"decision_id": "R_DRF", "decision_type": "Reverse", "status": "Approved", "reverses_id": "B009"}))
+    eff_noop = notification_efficiency(len(o_noop.recipient_ids), len(ds.employees), o_noop.outcome)
+    assert eff_noop["notified_count"] == 0 and "notified 0 of 30" in eff_noop["label"]
+
+    # Detail rows include notification_efficiency and decision_outputs.csv columns stay unchanged
+    assert COLUMNS == ["decision_id", "outcome", "work_item_ids", "recipient_ids"]
+    drows = detail_rows(ds, e, [o_app, o_drf, o_rev])
+    assert all(r["notification_efficiency"] == "notified 3 of 30 (90.0% fewer people than a company-wide broadcast)" for r in drows)
+
+    # Aggregate over all 60 practice decisions
+    all_outs = Engine(ds).run_sequence(ds.decisions)
+    agg = aggregate_efficiency(all_outs, len(ds.employees))
+    assert agg["decisions"] == 60 and agg["total_employees"] == 30
+    assert 0 < agg["mean_notified"] < 30 and 0 < agg["max_notified"] <= 30
+    assert agg["mean_fewer_than_broadcast_pct"] > 70.0

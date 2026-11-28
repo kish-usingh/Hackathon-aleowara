@@ -268,6 +268,8 @@ def build(workbook: str, refund: str | None, jury_csv: str | None) -> str:
     outs = Engine(ds).run_sequence(ds.decisions)
     ms60 = (time.perf_counter() - t) * 1000
     _, s = benchmark(ds, ds.decisions, outs)
+    from .export import aggregate_efficiency, notification_efficiency
+    agg_eff = aggregate_efficiency(outs, len(ds.employees))
     sc = scale_check()
     passed = sum(r["ok"] for r in res)
     L = ["# PS-02 Ripple: evaluation evidence", "",
@@ -278,6 +280,9 @@ def build(workbook: str, refund: str | None, jury_csv: str | None) -> str:
          f"| Work-item F1 (mean, 60 practice decisions, vs independent oracle) | {s['mean_wi_f1']:.3f} |",
          f"| Recipient F1 (mean) | {s['mean_recipient_f1']:.3f} |",
          f"| Decisions exactly right | {s['exact_matches']} / {s['decisions']} |",
+         f"| Notification efficiency (60 practice decisions, mean across all 60) | notified {agg_eff['mean_notified']:.2f} of {agg_eff['total_employees']} ({agg_eff['mean_fewer_than_broadcast_pct']:.1f}% fewer people than a company-wide broadcast) |",
+         f"| Notification efficiency (active decisions: approved + effective reversals) | mean notified {agg_eff['mean_active_notified']:.2f} of {agg_eff['total_employees']} ({agg_eff['mean_active_fewer_than_broadcast_pct']:.1f}% fewer people than a company-wide broadcast); max {agg_eff['max_notified']} of {agg_eff['total_employees']} |",
+         f"| Notification efficiency (6 draft decisions) | 0 of {agg_eff['total_employees']}, nothing sent |",
          f"| Time to process all 60 decisions in order | {ms60:.0f} ms |",
          f"| Propagation on a synthetic graph of {sc['items']:,} work items / {sc['edges']:,} edges (reached {sc['reached']:,}) | {sc['ms']:.0f} ms |", "",
          "The oracle is a second implementation of rules R1-R5 written from the Rules sheet. It shares our *reading* of the rules, so agreement shows consistency, not that the jury's key agrees.", "",

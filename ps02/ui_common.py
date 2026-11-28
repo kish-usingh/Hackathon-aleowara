@@ -218,16 +218,20 @@ def split_body(body: str) -> tuple[str, list[str]]:
 
 def preview_card(pv: dict, past: bool = False):
     """past=True for a decision that has already been carried out."""
+    from ripple.export import notification_efficiency
     if pv["kind"] == "none":
         st.info(f"If approved, nothing would happen: {pv['note']}.")
         return
     people = len(pv["recipients"])
+    total = pv["people_total"]
+    eff = notification_efficiency(people, total, "applied")
     c = st.columns(4)
     stat(c[0], sum(len(v) for v in pv["rings"].values()), "pieces of work affected")
     stat(c[1], people, "people were emailed" if past else "people would be emailed")
-    stat(c[2], pv["people_total"] - people, "people left alone")
+    stat(c[2], total - people, "people left alone")
     stat(c[3], len(pv["redacted_for"]), "got a redacted email" if past else "would get a redacted email")
     st.write("")
+    st.caption(f"🎯 **Notification efficiency:** {eff['label']}")
     st.markdown(("**Emailed:** " if past else "**Would be emailed:** ") + ", ".join(f"{role(p)} ({p})" for p in pv["recipients"]))
     if pv["silenced"]:
         st.markdown("**Left alone because their work is already finished:** " + ", ".join(f"{role(o)} ({o})" for _, o in pv["silenced"]))
@@ -502,9 +506,12 @@ def chips(ids: list[str]) -> str:
 
 def intake_result(sy: RippleSystem, d: Decision, o, key: str):
     """Everything a jury needs to check one decision: outcome, both sets, direct/indirect, and each recipient's message and status."""
+    from ripple.export import notification_efficiency
     ds = get_ds()
     conf = d.decision_id in confidential_ids(sy)
+    eff = notification_efficiency(len(o.recipient_ids), len(ds.employees), o.outcome)
     st.markdown(f"**{esc(d.decision_id)}** · {OUTCOME_TEXT.get(o.outcome, o.outcome)}" + (f" — {esc(o.note)}" if o.note and o.outcome in ("rejected", "reversal_noop") else ""), unsafe_allow_html=True)
+    st.caption(f"🎯 **Notification efficiency:** {eff['label']}")
     c1, c2 = st.columns(2)
     c1.markdown(f"**Affected work items ({len(o.work_ids)})**<br>{chips(o.work_ids)}", unsafe_allow_html=True)
     c2.markdown(f"**People notified ({len(o.recipient_ids)})**<br>{chips(o.recipient_ids)}", unsafe_allow_html=True)

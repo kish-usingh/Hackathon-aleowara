@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from ripple.evaluate import read_key, score_against_key
-from ripple.export import COLUMNS, detail_rows, rows as export_rows, DETAIL_COLUMNS
+from ripple.export import COLUMNS, DETAIL_COLUMNS, aggregate_efficiency, detail_rows, notification_efficiency, rows as export_rows
 from ripple.model import DataError, order_decisions, parse_decision, read_decisions_file
 from ripple.understand import TYPES
 from ui_common import get_ds, intake_result, live, me, new_system, role, say, title, who
@@ -89,7 +89,13 @@ with tab_file:
     if run:
         sy = live()
         decisions, outs = run["decisions"], run["outs"]
-        st.success(f"Ran {len(outs)} decisions from {run['name']} in order.")
+        agg = aggregate_efficiency(outs, len(ds.employees))
+        st.success(
+            f"Ran {len(outs)} decisions from {run['name']} in order. "
+            f"Notification efficiency across run: mean {agg['mean_notified']} / {agg['total_employees']} notified "
+            f"({agg['mean_fewer_than_broadcast_pct']:.1f}% fewer people than a company-wide broadcast), "
+            f"max {agg['max_notified']} / {agg['total_employees']}."
+        )
         df = pd.DataFrame(export_rows(outs), columns=COLUMNS)
         st.dataframe(df, hide_index=True, width="stretch")
         det = pd.DataFrame(detail_rows(ds, sy.engine, outs), columns=DETAIL_COLUMNS)
