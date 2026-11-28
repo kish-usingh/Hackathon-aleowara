@@ -1,0 +1,8 @@
+decision_id,timestamp,program_id,root_work_id,decider_id,decision_type,status,visibility,reverses_id,decision_text
+J01,2026-11-29 09:00:00,P001,W002,E006,Reschedule,Approved,Internal,,Reschedule: Build; move milestone by 5 working days.
+J02,2026-11-29 09:10:00,P003,W030,E030,Budget revision,Approved,Confidential,,Budget revision: Security review; reassess allocated resources.
+J03,2026-11-29 09:20:00,P002,W011,E002,Cancel,Draft,Internal,,Cancel: Scope; draft only.
+J04,2026-11-29 09:30:00,P001,W002,E006,Reverse,Approved,Internal,J01,reverse J01 and withdraw prior instructions.
+J05,2026-11-29 09:40:00,P003,W030,E030,Reverse,Approved,Confidential,J02,reverse J02 and withdraw prior instructions.
+J06,2026-11-29 09:50:00,P004,W031,E003,Reverse,Approved,Internal,J03,reversal of a draft: nothing to withdraw.
+J07,2026-11-29 10:00:00,P005,W048,E023,Suspend,Approved,Confidential,,Suspend: Contract; closed downstream item.
