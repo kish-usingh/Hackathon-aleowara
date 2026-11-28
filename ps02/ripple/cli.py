@@ -134,7 +134,11 @@ def cmd_checkdata(args) -> int:
     from .checkdata import validate
     path = args.file or args.workbook
     rep = validate(path)
-    print(f"Checking {path}")
+    try:
+        disp = Path(path).resolve().relative_to(Path.cwd().resolve())
+    except ValueError:
+        disp = Path(path)
+    print(f"Checking {disp}")
     if rep.summary:
         print("  " + ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in rep.summary.items()))
     for e in rep.errors:

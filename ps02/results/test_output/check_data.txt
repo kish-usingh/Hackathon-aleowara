@@ -1,4 +1,4 @@
-Checking /Users/shashikantnirala/hackathon/ps02/data/PS02_Ripple_Effect.xlsx
+Checking data/PS02_Ripple_Effect.xlsx
   30 employees, 10 teams, 120 work items, 12 programs, 132 dependencies, 60 decisions
 
 Result: OK to run (0 warning(s))

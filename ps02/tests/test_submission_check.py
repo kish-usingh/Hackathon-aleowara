@@ -4,6 +4,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
 from ripple.cli import main
 from ripple.submission_check import format_table, run_submission_check
 
@@ -92,8 +93,15 @@ def test_single_author_produces_warn_not_fail(tmp_path):
     assert not any(r.status == "FAIL" for r in res)
 
 
-def test_cli_submission_check_fails_when_todo_human_present(capsys):
-    # Our live repo currently has TODO-HUMAN in the contribution tables (T3), so CLI must exit 1
+def test_cli_submission_check_fails_when_todo_human_present(tmp_path, monkeypatch, capsys):
+    root, ps02 = _make_clean_copy(tmp_path)
+    (ps02 / "README.md").write_text(
+        (ps02 / "README.md").read_text(encoding="utf-8") + "\n| TODO-HUMAN | Role | Work |\n",
+        encoding="utf-8",
+    )
+    import ripple.submission_check as sc
+    orig = sc.run_submission_check
+    monkeypatch.setattr(sc, "run_submission_check", lambda: orig(ps02_dir=ps02, repo_root=root, run_pytest=False))
     rc = main(["submission-check"])
     out = capsys.readouterr().out
     assert rc == 1

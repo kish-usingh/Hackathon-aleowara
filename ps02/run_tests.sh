@@ -6,7 +6,7 @@ PY="${PY:-python3}"
 [ -x ../.venv/bin/python ] && PY=../.venv/bin/python
 R=results; rm -rf $R/test_output $R/benchmark $R/exports $R/samples $R/workflow_demo; mkdir -p $R/test_output $R/benchmark $R/exports $R/samples $R/screenshots
 
-echo "== pytest ==";           $PY -m pytest -v --junitxml=$R/test_output/junit.xml 2>&1 | tee $R/test_output/pytest_output.txt | tail -5
+echo "== pytest ==";           $PY -m pytest -v --junitxml=$R/test_output/junit.xml 2>&1 | sed "s|$(cd .. && pwd)/||g; s|$(pwd)/||g" | tee $R/test_output/pytest_output.txt | tail -5
 echo "== benchmark (60 practice decisions vs rule-derived oracle) =="
 $PY -m ripple benchmark --out $R/benchmark 2>&1 | tee $R/benchmark/benchmark_summary.txt
 echo "== practice run export =="; mkdir -p $R/exports/practice
