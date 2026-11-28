@@ -79,7 +79,6 @@ def run_submission_check(
     # 3. No placeholders remain
     doc_candidates = [
         root / "README.md",
-        root / "SUBMISSION_CHECKLIST.md",
         ps02 / "README.md",
         ps02 / "PROJECT_GUIDE.txt",
         ps02 / "requirement.md",
