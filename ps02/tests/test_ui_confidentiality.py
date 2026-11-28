@@ -66,3 +66,20 @@ def test_recipient_without_clearance_still_gets_a_safe_instruction(app):
 def test_internal_viewer_sees_a_lock_not_an_error(app):
     text = visit(app, "E026", "decisions")  # Operations: not a recipient at all
     assert "Confidential" in text and "restricted" in text.lower()
+
+
+def test_home_activity_feed_hides_confidential_events_from_internal_viewers():
+    """From the teammate branch final-hardening: the Home feed must not say who proposed or approved a confidential decision."""
+    from dataclasses import replace
+    from ripple.model import parse_decision
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=60)
+    at.run()
+    sy = at.session_state.live
+    d = parse_decision({"decision_id": "C1", "root_work_id": "W074", "decision_type": "Suspend", "status": "draft", "visibility": "Confidential",
+                        "decision_text": "SECRET-TEXT-ZZ", "decider_id": "E030"})
+    p = sy.propose(d)
+    sy.approve(p["proposal_id"], p["approver_id"])
+    at.session_state["me_id"] = "E026"  # Internal clearance
+    at.switch_page("views/home.py").run()
+    text = " ".join(m.value for m in at.markdown)
+    assert "SECRET-TEXT-ZZ" not in text and "proposed decision C1" not in text and "approved decision C1" not in text

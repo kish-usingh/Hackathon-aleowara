@@ -40,6 +40,10 @@ python -m ripple preflight YOUR_FILE.csv        # exit 0 safe, 1 needs attention
 
 The same check runs automatically on the **Intake** file tab, before the Run button.
 
+**Before you submit**, run `python -m ripple submission-check`. It checks the Challenge Book p.16 deliverables, leftover `TODO-HUMAN` placeholders, the tests, the benchmark, secrets and git hygiene.
+`python scripts/contributions.py` prints each author's commits to help fill the contribution table. `DEMO_FALLBACK.md` is the plan if the live demo fails; `../SUBMISSION_CHECKLIST.md` is the final checklist.
+Each decision also shows its **notification efficiency**: how many fewer people were told than a company-wide broadcast.
+
 ## Scope
 
 **In scope** (Challenge Book p.8, "Expected solution"): decision intake (finalized decisions; drafts never act), impact discovery (direct and indirect work and the people responsible),

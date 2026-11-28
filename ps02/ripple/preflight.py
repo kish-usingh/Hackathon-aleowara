@@ -17,7 +17,7 @@ import openpyxl
 
 from .export import COLUMNS, DETAIL_COLUMNS, detail_rows, write_csv, write_detail_csv, write_json
 from .intake import Engine
-from .model import Dataset, _find_sheet, canon_row, order_decisions, read_decisions_file
+from .model import Dataset, _find_decision_sheet, _find_sheet, canon_row, order_decisions, read_decisions_file
 
 SAFE, ATTENTION, CANNOT = "SAFE TO RUN", "NEEDS ATTENTION", "CANNOT RUN"
 RELEASED_SIZES = (30, 120, 132)  # employees, work items, dependencies in the released workbook
@@ -79,7 +79,7 @@ def _header(path: Path) -> list[str]:
     if suffix in (".xlsx", ".xlsm"):
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         try:
-            ws = wb[_find_sheet(wb, "Decisions") or wb.sheetnames[0]]
+            ws = wb[_find_decision_sheet(wb)]
             first = next(ws.iter_rows(values_only=True), None)
         finally:
             wb.close()
@@ -131,24 +131,25 @@ def run_preflight(ds: Dataset, path: str | Path, by_time: bool = False, dataset_
     if p.suffix.lower() not in (".xlsx", ".xlsm", ".csv", ".json"):
         add("error", "BAD_TYPE", f"Unsupported file type '{p.suffix}'. Use .xlsx, .csv or .json.")
         return _finish(pf)
+    if p.suffix.lower() in (".xlsx", ".xlsm"):
+        try:
+            wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
+            names = list(wb.sheetnames)
+            used = _find_decision_sheet(wb)
+            wb.close()
+            from .model import canon_header
+            if len(names) > 1 and "decision" not in canon_header(used):
+                add("warn", "SHEET", f"The workbook has {len(names)} sheets ({', '.join(names)}) and none is named like 'Decisions'. Reading the first sheet, '{used}'.")
+            else:
+                add("info", "SHEET", f"Reading sheet '{used}' of {len(names)}.")
+        except Exception:  # an unreadable workbook is reported just below
+            pass
     try:
         header = _header(p)
         decisions = read_decisions_file(p)
     except Exception as exc:  # a bad file must produce a plain message, never a stack trace
         add("error", "UNREADABLE", f"The file could not be read: {_plain(exc)}")
         return _finish(pf)
-    if p.suffix.lower() in (".xlsx", ".xlsm"):
-        try:
-            wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
-            names = list(wb.sheetnames)
-            used = _find_sheet(wb, "Decisions") or names[0]
-            wb.close()
-            if len(names) > 1 and _find_sheet_named(names) is None:
-                add("warn", "SHEET", f"The workbook has {len(names)} sheets ({', '.join(names)}) and none is named like 'Decisions'. Reading the first sheet, '{used}'.")
-            else:
-                add("info", "SHEET", f"Reading sheet '{used}' of {len(names)}.")
-        except Exception:  # pragma: no cover - header read above already succeeded
-            pass
     pf.decisions = len(decisions)
     if not decisions:
         add("error", "EMPTY", "The file has no decision rows (it is empty, or only a header).")

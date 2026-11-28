@@ -76,6 +76,13 @@ def cmd_inbox(args) -> int:
     return 0
 
 
+def cmd_submission_check(args) -> int:
+    from .submission_check import format_table, run_submission_check
+    res = run_submission_check()
+    print(format_table(res))
+    return 1 if any(r.status == "FAIL" for r in res) else 0
+
+
 def cmd_show(args) -> int:
     ds = load_dataset(args.workbook)
     d = ds.decisions_by_id.get(args.decision)
@@ -272,6 +279,8 @@ def main(argv=None) -> int:
     sp = sub.add_parser("inbox")
     sp.add_argument("employee")
     sp.set_defaults(fn=cmd_inbox)
+    sp = sub.add_parser("submission-check", help="check the p.16 submission deliverables, placeholders, tests, benchmark and git hygiene")
+    sp.set_defaults(fn=cmd_submission_check)
     args = ap.parse_args(argv)
     try:
         return args.fn(args)

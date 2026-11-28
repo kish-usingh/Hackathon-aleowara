@@ -275,13 +275,16 @@ def preview_card(pv: dict, past: bool = False):
     if pv["kind"] == "none":
         st.info(f"If approved, nothing would happen: {pv['note']}.")
         return
+    from ripple.export import notification_efficiency
     people = len(pv["recipients"])
+    eff = notification_efficiency(people, pv["people_total"], "applied")
     c = st.columns(4)
     stat(c[0], sum(len(v) for v in pv["rings"].values()), "pieces of work affected")
     stat(c[1], people, "people were emailed" if past else "people would be emailed")
     stat(c[2], pv["people_total"] - people, "people left alone")
     stat(c[3], len(pv["redacted_for"]), "got a redacted email" if past else "would get a redacted email")
     st.write("")
+    st.caption(f"🎯 **Notification efficiency:** {eff['label']}")
     st.markdown(("**Emailed:** " if past else "**Would be emailed:** ") + ", ".join(f"{role(p)} ({p})" for p in pv["recipients"]))
     if pv["silenced"]:
         st.markdown("**Left alone because their work is already finished:** " + ", ".join(f"{role(o)} ({o})" for _, o in pv["silenced"]))
@@ -430,11 +433,14 @@ HUMAN = {"proposed": "proposed", "approved_by_approver": "approved", "rejected_b
 
 def activity(sy: RippleSystem, n: int = 8) -> list[tuple[str, str]]:
     out = []
+    conf, cleared = confidential_ids(sy), clearance_ok(me())
     for e in sy.engine.events():
         if e["event"] not in HUMAN:
             continue
         det = e["detail"] or ""
         did = e["decision_id"]
+        if did in conf and not cleared:  # who proposed or approved a confidential decision is itself confidential
+            continue
         if e["event"] in ("completed", "acknowledged"):
             emp = det.split()[0]
             text = f"{role(emp)} ({emp}) {HUMAN[e['event']]} decision {did}"
@@ -650,9 +656,12 @@ def chips(ids: list[str]) -> str:
 
 def intake_result(sy: RippleSystem, d: Decision, o, key: str):
     """Everything a jury needs to check one decision: outcome, both sets, direct/indirect, and each recipient's message and status."""
+    from ripple.export import notification_efficiency
     ds = get_ds()
     conf = d.decision_id in confidential_ids(sy)
+    eff = notification_efficiency(len(o.recipient_ids), len(ds.employees), o.outcome)
     st.markdown(f"**{esc(d.decision_id)}** · {OUTCOME_TEXT.get(o.outcome, o.outcome)}" + (f" — {esc(o.note)}" if o.note and o.outcome in ("rejected", "reversal_noop") else ""), unsafe_allow_html=True)
+    st.caption(f"🎯 **Notification efficiency:** {eff['label']}")
     c1, c2 = st.columns(2)
     c1.markdown(f"**Affected work items ({len(o.work_ids)})**<br>{chips(o.work_ids)}", unsafe_allow_html=True)
     c2.markdown(f"**People notified ({len(o.recipient_ids)})**<br>{chips(o.recipient_ids)}", unsafe_allow_html=True)
