@@ -144,27 +144,71 @@ def parse_decision(row: dict) -> Decision:
     )
 
 
+def _find_decision_sheet(wb) -> str:
+    exact = _find_sheet(wb, "Decisions") or _find_sheet(wb, "Decision")
+    if exact:
+        return exact
+    fuzzy = next((n for n in wb.sheetnames if "decision" in canon_header(n)), None)
+    return fuzzy or wb.sheetnames[0]
+
+
 def read_decisions_file(path: str | Path) -> list[Decision]:
-    """Read decisions from .xlsx (sheet 'Decisions' or first sheet), .csv or .json (list of objects)."""
+    """Read decisions from .xlsx (sheet named like 'decision' or first sheet), .csv or .json (list of objects)."""
     p = Path(path)
     suffix = p.suffix.lower()
+    if suffix not in (".xlsx", ".xlsm", ".csv", ".json"):
+        raise DataError(f"unsupported decision file type: {p.suffix}")
+    if not p.exists():
+        raise FileNotFoundError(f"decision file not found: {p}")
     if suffix in (".xlsx", ".xlsm"):
-        wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
-        name = _find_sheet(wb, "Decisions") or wb.sheetnames[0]
+        try:
+            wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
+        except Exception as exc:
+            raise DataError(f"could not read Excel file {p.name}: {exc}") from exc
+        if not wb.sheetnames:
+            wb.close()
+            raise DataError(f"workbook {p.name} has no sheets")
+        name = _find_decision_sheet(wb)
         ws = wb[name]
         rows = list(ws.iter_rows(values_only=True))
         wb.close()
         if not rows:
-            return []
+            raise DataError(f"decision file {p.name} (sheet '{name}') is empty")
         header = [str(h).strip() if h is not None else "" for h in rows[0]]
-        return [parse_decision(dict(zip(header, r))) for r in rows[1:] if any(c is not None for c in r)]
+        have = set(canon_row({h: 1 for h in header if h}))
+        if "decision_id" not in have:
+            raise DataError(f"decision file {p.name} is missing a 'decision_id' column (found: {', '.join(h for h in header if h) or 'none'})")
+        out = [parse_decision(dict(zip(header, r))) for r in rows[1:] if any(_clean(c) is not None for c in r)]
+        if not out:
+            raise DataError(f"decision file {p.name} contains no decision rows")
+        return out
     if suffix == ".csv":
+        raw = p.read_text(encoding="utf-8-sig", errors="replace")
+        if not raw.strip():
+            raise DataError(f"decision file {p.name} is empty")
         with p.open(newline="", encoding="utf-8-sig") as fh:
-            return [parse_decision(r) for r in csv.DictReader(fh)]
+            reader = csv.DictReader(fh)
+            if not reader.fieldnames:
+                raise DataError(f"decision file {p.name} is empty")
+            have = set(canon_row({h: 1 for h in reader.fieldnames if h}))
+            if "decision_id" not in have:
+                raise DataError(f"decision file {p.name} is missing a 'decision_id' column (found: {', '.join(h for h in reader.fieldnames if h) or 'none'})")
+            out = [parse_decision(r) for r in reader if any(_clean(v) is not None for v in r.values())]
+        if not out:
+            raise DataError(f"decision file {p.name} contains a header only (no decision rows)")
+        return out
     if suffix == ".json":
-        data = json.loads(p.read_text(encoding="utf-8"))
+        raw = p.read_text(encoding="utf-8-sig").strip()
+        if not raw:
+            raise DataError(f"decision file {p.name} is empty")
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise DataError(f"decision file {p.name} is not valid JSON: {exc}") from exc
         if isinstance(data, dict):
-            data = data.get("decisions", [data])
+            data = data.get("decisions", [data] if data else [])
+        if not isinstance(data, list) or not data:
+            raise DataError(f"decision file {p.name} contains no decision rows")
         return [parse_decision(r) for r in data]
     raise DataError(f"unsupported decision file type: {p.suffix}")
 
