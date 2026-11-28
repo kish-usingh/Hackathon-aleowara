@@ -31,3 +31,13 @@ def make_decision(**kw) -> Decision:
 @pytest.fixture
 def mk():
     return make_decision
+
+
+@pytest.fixture(autouse=True)
+def _isolated_state(tmp_path, monkeypatch):
+    """Every test gets its own state folder, no login screen and no auto-refresh timer (individual tests switch these on)."""
+    monkeypatch.setenv("RIPPLE_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("RIPPLE_REQUIRE_LOGIN", "0")
+    monkeypatch.setenv("RIPPLE_LIVE", "0")
+    monkeypatch.setenv("RIPPLE_PBKDF2_ROUNDS", "2000")
+    monkeypatch.delenv("RIPPLE_MAIL_MAP", raising=False)

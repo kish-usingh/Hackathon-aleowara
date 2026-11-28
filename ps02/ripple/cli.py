@@ -138,6 +138,48 @@ def cmd_report(args) -> int:
     return 0 if "**FAIL**" not in md else 1
 
 
+def cmd_preflight(args) -> int:
+    """Check an incoming decisions file WITHOUT acting on it. Exit code: 0 safe to run, 1 needs attention (can still run), 2 cannot run."""
+    from .preflight import CANNOT, SAFE, render_text, run_preflight
+    ds = load_dataset(args.workbook)
+    label = "the released workbook" if Path(args.workbook).resolve() == Path(DEFAULT_WORKBOOK).resolve() else Path(args.workbook).name
+    pf = run_preflight(ds, args.file, args.by_time, label)
+    print(json.dumps(pf.to_dict(), indent=2) if args.json else render_text(pf))
+    return {SAFE: 0, CANNOT: 2}.get(pf.verdict, 1)
+
+
+def _state_dir():
+    import os
+    d = Path(os.environ.get("RIPPLE_STATE_DIR") or Path(__file__).resolve().parent.parent / "state")
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def cmd_users(args) -> int:
+    """Create one login per employee, or reset one person's password. Passwords are shown once and saved only to state/credentials.csv."""
+    from .auth import write_credentials
+    from .system import RippleSystem
+    ds = load_dataset(args.workbook)
+    s = RippleSystem(ds, str(_state_dir() / "ripple.db"))
+    if args.reset:
+        if args.reset not in ds.employees:
+            print(f"error: unknown employee {args.reset}", file=sys.stderr)
+            return 2
+        pw = s.auth.set_password(args.reset)
+        write_credentials(_state_dir() / "credentials.csv", ds, {args.reset: pw})
+        print(f"{args.reset} ({ds.employees[args.reset].team} {ds.employees[args.reset].role}): new password {pw}")
+        return 0
+    creds = s.auth.ensure_users(ds.employees)
+    write_credentials(_state_dir() / "credentials.csv", ds, creds)
+    if creds:
+        print(f"created {len(creds)} logins; saved to {_state_dir() / 'credentials.csv'} (owner-only, never commit it)")
+        for e, pw in creds.items():
+            print(f"  {e}  {ds.employees[e].team:12} {ds.employees[e].role:10} {pw}")
+    else:
+        print("every employee already has a login. Passwords are stored hashed and cannot be shown again; reset one with --reset EMPLOYEE_ID")
+    return 0
+
+
 def cmd_selfcheck(args) -> int:
     from . import selfcheck
     from .system import RippleSystem
@@ -214,6 +256,14 @@ def main(argv=None) -> int:
     sp = sub.add_parser("report", help="run every normal/edge/failure scenario and write the evaluation evidence")
     sp.add_argument("--out", default="results/evaluation_report.md")
     sp.set_defaults(fn=cmd_report)
+    sp = sub.add_parser("preflight", help="check an incoming decisions file (dry run, acts on nothing): safe to run, needs attention, or cannot run")
+    sp.add_argument("file", help=".xlsx / .csv / .json of decisions")
+    sp.add_argument("--by-time", action="store_true", help="check timestamp order instead of file order")
+    sp.add_argument("--json", action="store_true", help="machine-readable output")
+    sp.set_defaults(fn=cmd_preflight)
+    sp = sub.add_parser("users", help="create one login per employee, or --reset one person's password (only needed if you turn logins on)")
+    sp.add_argument("--reset", metavar="EMPLOYEE_ID")
+    sp.set_defaults(fn=cmd_users)
     sp = sub.add_parser("selfcheck", help="run the runtime invariants on the 60 practice decisions")
     sp.set_defaults(fn=cmd_selfcheck)
     sp = sub.add_parser("demo", help="full propose -> approve -> email -> confirm -> reverse flow")

@@ -29,7 +29,7 @@ The oracle is a second implementation of rules R1-R5 written from the Rules shee
 | N7 | normal | Comparing with a key reports exactly which items or people differ | 60/60 vs 59/60 with named difference | PASS | matching key: 60/60 exact; one tampered key row: 59/60 and it names the extra item ['W003'] |
 | D1 | draft/reversal | A draft decision acts on nothing | empty sets, empty ledger | PASS | B009 (draft): 0 items, 0 recipients, 0 actions |
 | D2 | draft/reversal | A reversal withdraws exactly the referenced decision's actions | same scope, only B008 withdrawn | PASS | B010 returns B008's scope (4 items, 3 people); only B008's actions withdrawn |
-| D3 | draft/reversal | Acknowledged recipients are asked to review/undo; others stand down | review vs withdraw | PASS | acknowledged person -> review; pending person -> withdraw |
+| D3 | draft/reversal | A finished task gets an UNDO task; a not-started one is cancelled with a short notice | review vs withdraw | PASS | person who finished -> review (UNDO task); person who had not started -> withdraw (short notice) |
 | D4 | draft/reversal | A draft later approved takes effect | no action as draft, applied once approved | PASS | draft later approved is processed once it is approved |
 | F1 | failure/edge | Duplicate approval is idempotent | outcome duplicate, ledger unchanged | PASS | re-sent approval creates no new actions |
 | F2 | failure/edge | Invalid reversals (double, chain, unknown, missing target) never crash or notify | no-ops and rejections | PASS | double / chain / unknown target / no target -> ['reversal_noop', 'reversal_noop', 'rejected', 'rejected'] |

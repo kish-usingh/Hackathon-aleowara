@@ -1,0 +1,21 @@
+PRACTICE SET: 60 decisions = 54 approved with a scope (6 of them reversals) + 6 drafts
+An 'alternative reading' counts a decision as changed if its work-item set OR recipient set would differ from ours.
+
+  reading                                                                                changed
+A Work-item set contains only OPEN items (closed items traversed but not listed)         23 / 54
+B Decision maker is excluded from the recipients                                         52 / 54   (the decision maker owns an open affected item in 52 of 54 decisions)
+C The decision maker's manager is added to the recipients                                54 / 54
+D Closed ROOT: root owner IS notified even though the item is closed                      2 / 54
+E A reversal whose target is a draft or unknown returns the target's scope (we return empty)    0 / 54   (no such reversal in the practice set; the unseen set may have one)
+F Decisions processed in timestamp order instead of file order                            0 / 54   (file order and timestamp order are identical here)
+G A reversal appears BEFORE its target in the file                                        0 / 54
+
+A: B004, B008, B010, B012, B017, B022, B023, B028, B029, B030, B031, B033, B034, B035, B041, B044, B046, B047, B052, B053, B056, B057, B058
+D: B028, B031
+
+OTHER FACTS ABOUT THE DATA THAT SHAPE THE QUESTIONS
+- work items that several approved decisions point at: {'W002': 3, 'W068': 3, 'W014': 2, 'W092': 2, 'W102': 3, 'W048': 2, 'W074': 2}
+- confidential decisions authored by Internal-clearance people: none
+- Internal decisions whose chain includes a Confidential-visibility WORK ITEM (rule R4 mentions decisions only): 21 of 54
+- redacted messages produced: 33 to 7 people; confidential approved decisions: 26
+- recipients per approved decision: mean 4.1, max 8; people left alone: mean 86%

@@ -148,8 +148,10 @@ def test_cast_board_follows_the_story(ds):
     sysm.approve(p["proposal_id"], p["approver_id"])
     c = chips("approved")
     assert "redacted" in c[s.redacted_view] and "Confirmation" in c[s.author]
-    sysm.engine.acknowledge(next(a for a in sysm.engine.inbox(s.ack_person) if a["decision_id"] == s.decision.decision_id)["action_id"], s.ack_person)
+    mine = next(a for a in sysm.engine.inbox(s.ack_person) if a["decision_id"] == s.decision.decision_id)
+    sysm.engine.acknowledge(mine["action_id"], s.ack_person)
     assert "Acknowledged" in chips("acked")[s.ack_person]
+    sysm.engine.complete(mine["action_id"], s.ack_person)  # finishing the task is what makes a reversal ask for an UNDO
     rp = sysm.propose_reversal(s.decision.decision_id, s.author)
     sysm.approve(rp["proposal_id"], rp["approver_id"])
     assert "review" in chips("reversed")[s.ack_person].lower()

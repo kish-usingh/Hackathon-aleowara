@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS actions(
   action_id INTEGER PRIMARY KEY AUTOINCREMENT, decision_id TEXT NOT NULL, recipient_id TEXT NOT NULL,
   kind TEXT NOT NULL, status TEXT NOT NULL, work_ids TEXT NOT NULL, redacted INTEGER NOT NULL,
   title TEXT NOT NULL, body TEXT NOT NULL, why TEXT NOT NULL,
-  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, acknowledged_at TEXT, withdrawn_by TEXT, completed_at TEXT);
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, acknowledged_at TEXT, withdrawn_by TEXT, completed_at TEXT, tier TEXT NOT NULL DEFAULT 'need_to_act');
 CREATE TABLE IF NOT EXISTS events(
   event_id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, decision_id TEXT, event TEXT NOT NULL, detail TEXT);
 """
@@ -56,16 +56,23 @@ class Engine:
     def __init__(self, ds: Dataset, db_path: str = ":memory:", *, fresh: bool = False, translator=None):
         self.ds = ds
         self.translator = translator  # optional: department-specific task wording (never changes who is told)
+        self.message_overrides: tuple[str, dict] | None = None  # (decision_id, {recipient: draft}): approved, possibly edited, drafts for ONE decision
         if fresh and db_path != ":memory:":
             import os
             for suffix in ("", "-wal", "-shm"):
                 if os.path.exists(db_path + suffix):
                     os.remove(db_path + suffix)
-        self.db = sqlite3.connect(db_path, check_same_thread=False)
+        self.db = sqlite3.connect(db_path, check_same_thread=False, timeout=10)
         self.db.row_factory = sqlite3.Row
+        if db_path != ":memory:":  # several browser sessions share one ledger file: WAL lets readers and a writer coexist
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.execute("PRAGMA busy_timeout=8000")
         self.db.executescript(SCHEMA)
-        if "completed_at" not in {r[1] for r in self.db.execute("PRAGMA table_info(actions)")}:  # older ledger files
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(actions)")}
+        if "completed_at" not in cols:  # older ledger files
             self.db.execute("ALTER TABLE actions ADD COLUMN completed_at TEXT")
+        if "tier" not in cols:
+            self.db.execute("ALTER TABLE actions ADD COLUMN tier TEXT NOT NULL DEFAULT 'need_to_act'")
         self.db.commit()
 
     # ---- helpers -------------------------------------------------------------------------
@@ -93,14 +100,19 @@ class Engine:
     def _stamp(self, d: Decision) -> str:
         return d.timestamp or _now()
 
-    def _add_action(self, d: Decision, recipient, kind, items, confidential=None, subject: Decision | None = None):
-        msg = render(self.ds, d, recipient, items, kind, confidential, self.translator, subject)
+    def _add_action(self, d: Decision, recipient, kind, items, confidential=None, subject: Decision | None = None, tier: str | None = None, seen: bool = False):
+        ov = None
+        if self.message_overrides and kind == "act" and self.message_overrides[0] == d.decision_id:
+            ov = self.message_overrides[1].get(recipient)  # the approved (possibly edited) draft for this person
+        tier = (ov or {}).get("tier") or tier or "need_to_act"
+        msg = render(self.ds, d, recipient, items, kind, confidential, self.translator, subject, tier, seen)
+        title, body = ((ov["title"], ov["body"]) if ov else (msg.title, msg.body))
         ts = self._stamp(d)
         self.db.execute(
-            """INSERT INTO actions(decision_id,recipient_id,kind,status,work_ids,redacted,title,body,why,created_at,updated_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO actions(decision_id,recipient_id,kind,status,work_ids,redacted,title,body,why,created_at,updated_at,tier)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
             (d.decision_id, recipient, kind, "pending", json.dumps(msg.work_ids), int(msg.redacted),
-             msg.title, msg.body, json.dumps(msg.why), ts, ts))
+             title, body, json.dumps(msg.why), ts, ts, tier))
 
     # ---- public API ----------------------------------------------------------------------
     def submit(self, d: Decision) -> Outcome:
@@ -205,11 +217,16 @@ class Engine:
         recipients = []
         conf = d.is_confidential or target.is_confidential
         for a in live:
-            was_ack = a["status"] in ("acknowledged", "done")  # they may already have acted: ask them to undo
+            # Only people who GOT the original are touched (people who never received it have no action, so nothing is sent to them):
+            #   not started or only seen -> the task is cancelled, with a short notice
+            #   done                     -> a new UNDO task
+            #   FYI-only                 -> a one-line update, never a task
+            done = a["status"] == "done"
             self.db.execute("UPDATE actions SET status='withdrawn', updated_at=?, withdrawn_by=? WHERE action_id=?",
                             (self._stamp(d), d.decision_id, a["action_id"]))
             items = [impact_by[w] for w in json.loads(a["work_ids"])]
-            self._add_action(d, a["recipient_id"], "review" if was_ack else "withdraw", items, conf, target)
+            self._add_action(d, a["recipient_id"], "review" if (done and a["tier"] != "fyi") else "withdraw", items, conf, target,
+                             tier=a["tier"], seen=(a["status"] == "acknowledged"))
             recipients.append(a["recipient_id"])
         self.db.execute("UPDATE decisions SET state=?, reversed_by=?, updated_at=? WHERE decision_id=?",
                         (REVERSED, d.decision_id, _now(), target_id))
@@ -231,8 +248,8 @@ class Engine:
     def complete(self, action_id: int, employee_id: str) -> bool:
         """The recipient says their task is finished. Allowed from pending or acknowledged, only for their own live action."""
         a = self.db.execute("SELECT * FROM actions WHERE action_id=?", (action_id,)).fetchone()
-        if not a or a["recipient_id"] != employee_id or a["status"] not in ("pending", "acknowledged") or a["kind"] != "act":
-            return False
+        if not a or a["recipient_id"] != employee_id or a["status"] not in ("pending", "acknowledged") or a["kind"] not in ("act", "review"):
+            return False  # tasks and UNDO tasks can be finished; stand-down notices cannot
         ts = _now()
         self.db.execute("UPDATE actions SET status='done', completed_at=?, updated_at=?, acknowledged_at=COALESCE(acknowledged_at, ?) WHERE action_id=?",
                         (ts, ts, ts, action_id))

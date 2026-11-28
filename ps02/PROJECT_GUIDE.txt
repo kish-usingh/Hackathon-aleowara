@@ -86,6 +86,13 @@ B) Launch the UI:
     Data & scoring  one-click refund demo data; load your own workbook (checked in plain words first); F1 scorecard; historical decisions; the jury's unseen file.
     Guided tour     one real decision from the loaded data, 7 steps, Back/Next, with a "Where everyone stands" board and "What to say" notes.
 
+  Solo mode and logins:
+    default                       the app opens straight into the workspace in a labelled SOLO DEMO MODE. One person plays every role; the sidebar shows a
+                                  warning saying so, and Quick switch (Boss / Approver / Support / Finance) changes who you are. Nobody is ever locked out.
+    RIPPLE_REQUIRE_LOGIN=1        OPTIONAL real logins: each person signs in as themselves (own device, own password), every session shares one ledger, and
+                                  there is no dropdown to become someone else. Passwords: state/credentials.csv (this machine only, git-ignored). Reset one:
+                                  python -m ripple users --reset E017. Five wrong attempts lock that person for 30 seconds. Demo-grade, LAN only, no TLS.
+
   Email modes (environment variables, set before starting):
     default                       simulated outbox: nothing leaves your machine. All addresses are @ripple.example (reserved, never real).
     RIPPLE_MAIL=smtp  RIPPLE_SMTP_HOST=localhost  RIPPLE_SMTP_PORT=1025  [RIPPLE_SMTP_USER / RIPPLE_SMTP_PASS / RIPPLE_SMTP_STARTTLS=0]
@@ -102,6 +109,7 @@ C) Command line:
   python -m ripple benchmark --out results/bench                  F1 against the oracle, exit code 1 on any miss
   python -m ripple inbox E026                                     print one employee's messages
   python scripts/make_refund_demo.py                              (re)build data/PS02_refund_demo.xlsx from the official workbook
+  python -m ripple preflight FILE [--by-time] [--json]            dry run of an incoming decisions file: SAFE TO RUN / NEEDS ATTENTION / CANNOT RUN (exit 0 / 1 / 2)
   python -m ripple check-data [FILE]                              plain-language check of a workbook (run this whenever the data changes)
   python -m ripple show B008                                      rings, who is notified (full/redacted), closed work skipped
   python -m ripple score --key KEY.csv [--decisions FILE] [--by-time]  run in order and compare the sets with a key (P / R / F1 per decision)
@@ -110,7 +118,7 @@ C) Command line:
   python -m ripple demo --out results/workflow_demo               full propose->approve->email->confirm->reverse run; writes .eml files
   Options before the command:  --db state/ledger.db (persist state)  --fresh (delete it first)  --workbook PATH
 
-D) Tests only (177 tests):
+D) Tests only (234 tests):
   python -m pytest -v
 
 E) Jury / unseen test procedure:
@@ -240,7 +248,7 @@ Run them with ./run_tests.sh
 
 6. RESULTS (in results/)
 ------------------------
-  Tests          177 passed                  results/test_output/pytest_output.txt, junit.xml
+  Tests          234 pass now; the saved results/test_output files record 188 from the last ./run_tests.sh (re-run it to refresh them)
   Benchmark      F1 1.000 / 1.000, 60/60    results/benchmark/benchmark.json
   Evaluation     24 of 24 scenarios pass    results/evaluation_report.md (normal, draft/reversal, failure; metrics; limitations)
   Self-check     8 of 8 invariants pass     results/test_output/selfcheck.txt
@@ -262,6 +270,8 @@ Run them with ./run_tests.sh
 
 7. KNOWN LIMITS AND ASSUMPTIONS
 -------------------------------
+Every ambiguous rule, what it would change on the 60 practice decisions, and 7 ready-to-send questions for the organizers: docs/ambiguity-register.md.
+The two that matter most: (A) are CLOSED work items in the work-item set (23 of 54 decisions would change) and (B) is the decision maker a recipient (52 of 54).
 Full list is in requirement.md section 6. The ones most likely to matter:
   - The language layer is keyword and playbook rules, NOT a trained model. It covers 8 topics and 10 departments. An unfamiliar topic still works but gets the
     department's general wording. It is a suggestion that a person confirms. The optional LLM path has been tested against a stub, never a live API.
@@ -278,7 +288,8 @@ Full list is in requirement.md section 6. The ones most likely to matter:
   - Reminders run when asked (button / call), there is no background scheduler.
   - A confirmation that reports "partial delivery" is not re-sent after a successful retry; the retry fixes the emails themselves.
   - "Viewing as" an employee in the UI is a simulation, there is no login. Messages are in-app and email only (no Slack/push).
-  - The UI keeps a private in-memory ledger per browser session; Restart / reload starts clean. The CLI can persist with --db.
+  - The UI keeps ONE SQLite ledger file (state/ripple.db, git-ignored), shared by every browser session, so a reload keeps your work. "Start from an empty workspace"
+    on the Intake file tab clears it. The Guided tour uses its own throw-away in-memory ledger. The CLI can persist with --db.
 
 
 8. 8-MINUTE DEMO SCRIPT (book p.16: 1 + 1 + 3 + 1 + 2)
@@ -333,7 +344,7 @@ If no decision in the data affects at least two people, the demo says so and "Tr
   Functional completeness 15   All 5 expected capabilities end to end (intake, impact, targeted action, governance, reversals) PLUS the advanced items:
                                context-aware reasoning (plain-English understanding), dynamic impact analysis (preview before approval), feedback-driven
                                coordination (acknowledge, done, reminders with manager cc). results/evaluation_report.md rows N1-N5, D1-D4.
-  Engineering quality 15       Small modules with one job each, 132 tests including negative controls, an independent oracle, 8 runtime invariants,
+  Engineering quality 15       Small modules with one job each, 234 tests including negative controls, an independent oracle, 8 runtime invariants,
                                parameterised SQL, transactions with rollback, idempotency, a 5,000-item scale check, typed data loader.
   Innovation 10                Explainable "why am I getting this" path; field-level redaction that also covers the path text; one sentence becomes a different
                                task per department; four-eyes approval with clearance; the system proves its own promises; the demo re-adapts to new data.
@@ -361,15 +372,26 @@ If no decision in the data affects at least two people, the demo says so and "Tr
 
 11. CONTRIBUTION AND DISCLOSURE (book p.16)
 ------------------------------------------
-Team roles (fill in before submission):
-  Member 1: ______  role: ______
-  Member 2: ______  role: ______
-  Member 3: ______  role: ______
-  Member 4: ______  role: ______
+Team roles. HUMAN ACTION REQUIRED: each member fills in their own row. Do not list work you did not do.
+  Member (GitHub user)   Role           Concrete deliverables (files, commits)
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+
+How to base your row on facts:   git shortlog -sne --all        (commits per author)
+                                 git log --author="<name>" --stat   (what you actually changed)
+The jury asks "what did each of you build?" and the book wants individual contributions to be demonstrable. Each member should therefore make REAL commits,
+under their own identity, for work they actually do (a test, a doc section, a bug fix, the demo script). Never backdate or fabricate history.
 
 Third-party libraries: pandas 3.1.1, openpyxl 3.1.5, streamlit 1.67.0, pytest 9.2.0 (open source).
 Standard library: sqlite3, csv, json, argparse, dataclasses, email, smtplib.
 Data: PS02_Ripple_Effect.xlsx from the INNOVEDAM participant pack, used unmodified.
-AI tools: this code, tests and documents were written with Claude Code (Anthropic) assisting. No AI model runs
-inside the product. Reused code: none copied. A teammate-supplied prototype (ripple_graph.py) was reviewed and four of its ideas were
-re-implemented here (rings, closed-work list, self-checks, show command); see build-plan.md for what was and was not adopted.
+AI tools used (disclosure):
+  - Claude Code (Anthropic) assisted the main build of this project: code, tests and documents.
+  - ripple_graph.py, an early prototype, was generated by an AI assistant (Claude, Anthropic, in a chat session) at a team member's request and shared with
+    the team. It was reviewed and four of its ideas were re-implemented here (rings, closed-work list, self-checks, show command). No code was copied.
+    See build-plan.md for what was and was not adopted.
+  - TODO-HUMAN: add any other AI tool the team actually used (for example Google Antigravity for a hardening pass), or delete this line.
+  - No AI model runs inside the product. An optional LLM hook exists but is off by default.
+Reused code: none copied.

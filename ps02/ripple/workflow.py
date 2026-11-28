@@ -76,3 +76,47 @@ def build_preview(ds: Dataset, engine, d: Decision) -> Preview:
     pv.silenced = [(r.work_id, ds.work_items[r.work_id].owner_id) for r in imp.reached if not ds.work_items[r.work_id].is_open]
     pv.redacted_for = [o for o in groups if conf and not may_see(ds, o, True)]
     return pv
+
+
+STATUS_WORDS = {"pending": "not started", "acknowledged": "seen, not finished", "done": "done", "withdrawn": "already withdrawn"}
+
+
+def build_reversal_plan(ds: Dataset, engine, target_id: str) -> list[dict]:
+    """For every person who owns work the decision touched: did they receive the original, where is their task, and what will a reversal do?
+
+      never received          -> nothing is sent
+      not started / seen only -> the task is cancelled, with a short stop notice
+      done                    -> a new UNDO task
+      FYI-only                -> one line, never a task
+    Reads the ledger only; nothing is changed. A test checks this plan against what a real reversal does."""
+    row = engine._row(target_id)
+    if row is None or row["state"] != "approved":
+        return []
+    target = Decision(**json.loads(row["payload"]))
+    scope = propagate(ds, target.root_work_id)
+    acts = {a["recipient_id"]: a for a in engine.ledger() if a["decision_id"] == target_id and a["kind"] == "act"}
+    owners: dict[str, list[str]] = {}
+    for r in scope.reached:
+        owners.setdefault(ds.work_items[r.work_id].owner_id, []).append(r.work_id)
+    plan = []
+    for emp_id, wids in sorted(owners.items()):
+        e = ds.employees[emp_id]
+        a = acts.get(emp_id)
+        base = {"person": emp_id, "department": e.team, "role": e.role, "work_ids": wids}
+        if a is None:
+            closed = all(not ds.work_items[w].is_open for w in wids)
+            plan.append({**base, "received_original": "no", "task_status": "-", "tier": "-",
+                         "on_reversal": "Nothing is sent: they never received the original" + (" (their work was already closed)" if closed else "")})
+            continue
+        if a["status"] == "withdrawn":
+            on = "Nothing more: already withdrawn"
+        elif a["tier"] == "fyi":
+            on = "One-line update (FYI only, no task)"
+        elif a["status"] == "done":
+            on = "New UNDO task"
+        elif a["status"] == "acknowledged":
+            on = "Task cancelled, short stop notice (they had seen it)"
+        else:
+            on = "Task cancelled, short stand-down notice"
+        plan.append({**base, "received_original": "yes", "task_status": STATUS_WORDS.get(a["status"], a["status"]), "tier": a["tier"], "on_reversal": on})
+    return plan

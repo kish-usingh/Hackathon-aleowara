@@ -35,14 +35,20 @@ stat(c[4], len(sy.mailer.emails()), "emails sent")
 
 st.markdown("### Needs your attention")
 shown = False
-for p in sy.proposals("pending"):
+for p in sy.open_proposals():
     d = p["decision"]
-    if m in eligible_approvers(ds, d) and m != p["proposer_id"]:
+    if m in eligible_approvers(ds, d) and m != p["proposer_id"] and p["state"] in ("pending", "confirmed"):
         shown = True
         left, right = st.columns([5, 1])
-        left.markdown(f"🟡 **Approval needed:** {esc(d.decision_id)} · {esc('Reversal of ' + d.reverses_id if d.is_reversal else d.decision_type)} from "
+        what = "📬 **Ready to send** (final messages confirmed)" if p["state"] == "confirmed" else "🟡 **Approval needed**"
+        left.markdown(f"{what}: {esc(d.decision_id)} · {esc('Reversal of ' + d.reverses_id if d.is_reversal else d.decision_type)} from "
                       f"{esc(role(d.decider_id))}: “{esc(d.decision_text or '')}”")
         right.button("Review", key=f"rv_{d.decision_id}", on_click=go_cb, args=("decisions", d.decision_id))
+    elif m == p["proposer_id"] and p["state"] == "awaiting_author":
+        shown = True
+        left, right = st.columns([5, 1])
+        left.markdown(f"✏️ **{esc(role(p['approver_id']))} changed messages on {esc(d.decision_id)}.** Nothing has been sent. Confirm the final text.")
+        right.button("Review", key=f"cf_open_{d.decision_id}", on_click=go_cb, args=("decisions", d.decision_id))
 mine = [a for a in sy.engine.inbox(m) if a["status"] in ("pending", "acknowledged") and a["kind"] in ("act", "review", "withdraw")]
 mine = [a for a in mine if not (a["kind"] == "act" and a["status"] == "done")]
 if mine:
@@ -50,7 +56,7 @@ if mine:
     left, right = st.columns([5, 1])
     left.markdown(f"📌 **{len(mine)} task(s) / message(s) waiting for you** · latest: {esc(mine[-1]['title'])}")
     right.button("Open", key="mine_open", on_click=go_cb, args=("work",))
-waiting_mine = [p for p in sy.proposals("pending") if p["proposer_id"] == m]
+waiting_mine = [p for p in sy.open_proposals() if p["proposer_id"] == m and p["state"] in ("pending", "confirmed")]
 if waiting_mine:
     shown = True
     st.markdown(f"⏳ You have {len(waiting_mine)} decision(s) waiting for approval.")

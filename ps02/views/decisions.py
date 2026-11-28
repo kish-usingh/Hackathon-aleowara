@@ -9,8 +9,8 @@ import streamlit as st
 
 from ripple.model import Decision
 from ripple.system import ApprovalError
-from ripple.workflow import build_preview
-from ui_common import (COLS, approval_controls, badge, can_see_full, decisions_index, email_card, esc, get_ds, go_cb, live, me, preview_card, restricted_box,
+from ripple.workflow import build_preview, build_reversal_plan
+from ui_common import (COLS, TIER_BADGE, render_reversal_plan, reversal_log, approval_controls, badge, can_see_full, decisions_index, email_card, esc, get_ds, go_cb, live, me, preview_card, restricted_box,
                        impact_table, ripple_circles, role, say, show_note, stat, task_card, task_dashboard, title, who)
 
 ds, sy, m = get_ds(), live(), me()
@@ -77,13 +77,16 @@ def detail(did: str):
         return
     st.markdown(f'<p class="page-title">{esc(did)} · {esc(x["label"])}</p>', unsafe_allow_html=True)
     tone = {"Awaiting approval": "pending", "In progress": "blue", "Completed": "sent", "Reversed / rejected": "withdrawn"}[x["stage"]]
-    st.markdown(f'{badge(x["stage"], tone)} &nbsp;{badge(d.visibility.title(), "redacted" if d.is_confidential else "blue")} &nbsp; by <b>{esc(who(d.decider_id))}</b>',
-                unsafe_allow_html=True)
+    st.markdown(f'{badge(x["stage"], tone)} &nbsp;{badge(d.visibility.title(), "redacted" if d.is_confidential else "blue")} &nbsp; by <b>{esc(who(d.decider_id))}</b>'
+                + (f' &nbsp;<span class="badge b-pending">{esc(x["sub"])}</span>' if x.get("sub") else ""), unsafe_allow_html=True)
     st.markdown(f"> {d.decision_text or ''}")
 
     # ---------------- actions
     if x["stage"] == "Awaiting approval" and p:
-        st.markdown("#### Decision needed")
+        st.markdown("#### Review and decide")
+        if d.is_reversal and d.reverses_id and (can_see_full(sy, d.reverses_id)):
+            st.markdown("**If this reversal is approved, who gets what**")
+            render_reversal_plan(build_reversal_plan(ds, sy.engine, d.reverses_id))
         approval_controls(sy, p, did)
     elif x["stage"] in ("In progress", "Completed") and not x.get("pending_reversal"):
         if st.button("↩ Reverse this decision", key=f"rev_{did}"):
@@ -94,9 +97,11 @@ def detail(did: str):
             except ApprovalError as ex:
                 st.error(str(ex))
     elif x.get("pending_reversal"):
-        rp = next((q for q in sy.proposals("pending") if q["decision"].reverses_id == did), None)
+        rp = next((q for q in sy.open_proposals() if q["decision"].reverses_id == did), None)
         st.info("A reversal of this decision is waiting for approval.")
         if rp:
+            st.markdown("**If the reversal is approved, who gets what**")
+            render_reversal_plan(build_reversal_plan(ds, sy.engine, did))
             approval_controls(sy, rp, rp["decision"].decision_id)
 
     # ---------------- the ripple
@@ -115,17 +120,23 @@ def detail(did: str):
     if acts:
         st.markdown("#### Tasks, by department")
         task_dashboard(sy, did)
-        st.markdown("#### What each department received")
+        st.markdown("#### What each person received (a different message each)")
         for a in acts:
-            with st.expander(f"{role(a['recipient_id'])} ({a['recipient_id']}) · {a['title']}" + ("  🔒 redacted" if a["redacted"] else "")):
+            with st.expander(f"{role(a['recipient_id'])} ({a['recipient_id']}) · {TIER_BADGE.get(a.get('tier'), ('',))[0]} · {a['title']}" + ("  🔒 redacted" if a["redacted"] else "")):
                 st.text(a["body"])
+        if x["stage"] in ("In progress", "Completed") and not x.get("pending_reversal"):
+            with st.expander("If this decision is reversed: who gets what"):
+                render_reversal_plan(build_reversal_plan(ds, sy.engine, did))
+        if x["stage"] == "Reversed / rejected" and sy.engine.decision_states().get(did) == "reversed":
+            st.markdown("#### What the reversal did")
+            st.dataframe(pd.DataFrame(reversal_log(sy, did)), hide_index=True, width="stretch")
 
     # ---------------- timeline
     st.markdown("#### Timeline")
     rows = []
     rev_ids = {q["decision"].decision_id for q in sy.proposals() if q["decision"].reverses_id == did}
     for e in sy.engine.events():
-        if e["decision_id"] in {did} | rev_ids and e["event"] in ("proposed", "approved_by_approver", "rejected_by_approver", "reversal_applied", "completed", "acknowledged", "applied"):
+        if e["decision_id"] in {did} | rev_ids and e["event"] in ("proposed", "approved_by_approver", "rejected_by_approver", "reversal_applied", "completed", "acknowledged", "applied", "drafts_edited", "drafts_confirmed"):
             rows.append((e["ts"], f"{e['event'].replace('_', ' ')} — {e['detail']}"))
     for em in sy.mailer.emails():
         if em["decision_id"] in {did} | rev_ids:

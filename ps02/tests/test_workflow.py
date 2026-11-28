@@ -159,11 +159,11 @@ def test_emails_respect_clearance(system, ds):
 
 
 # ---------------------------------------------------------------- reversal through approval
-def test_reversal_goes_through_approval_and_asks_acknowledged_to_review(system, ds):
+def test_reversal_goes_through_approval_and_asks_finished_people_to_undo(system, ds):
     p = system.propose(b008(ds))
     system.approve(p["proposal_id"], "E028")
     a = next(x for x in system.engine.inbox("E012") if x["decision_id"] == "B008")
-    assert system.engine.acknowledge(a["action_id"], "E012")
+    assert system.engine.complete(a["action_id"], "E012")  # E012 finished their task
     rp = system.propose_reversal("B008", "E030", "B010")
     assert rp["state"] == "pending" and rp["preview"]["kind"] == "withdraw"
     assert all(x["status"] != "withdrawn" for x in system.engine.ledger())  # not yet

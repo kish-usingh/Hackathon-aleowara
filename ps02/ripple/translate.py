@@ -23,6 +23,8 @@ class TaskContext:
     topic: str | None  # None when the recipient may not see the decision
     detail: str | None
     redacted: bool
+    tier: str = "need_to_act"
+    seen: bool = False  # on a reversal: they had seen the message but not finished the task
 
 
 @dataclass
@@ -133,9 +135,20 @@ class TemplateTranslator:
             if c.kind == "act":
                 return Task(f"{c.team}: hold changes tied to {c.deliverable}",
                             [f"{base} ({c.work}) until your manager confirms what to do.", "Tell your manager when you have done this."])
+            if c.kind == "review":  # they FINISHED the task: an undo task, still without a word of the decision
+                return Task(f"{c.team}: UNDO what you changed",
+                            [f"Undo what you changed for {c.work} and put it back as it was.", "Tell your manager when it is restored."])
+            if c.seen:
+                return Task(f"{c.team}: stop work, the earlier instruction is withdrawn",
+                            ["Stop: this task is cancelled.", "If you already changed anything, put it back and tell your manager."])
             return Task(f"{c.team}: the earlier instruction is withdrawn",
                         ["Stand down: you do not need to act on the earlier instruction.", "If you already changed anything, restore it and tell your manager."])
         entry = PLAYBOOK.get(c.topic or "", {}).get(c.team)
+        if c.tier == "fyi" and c.kind in ("withdraw", "review"):  # FYI people never get a task, not even an undo task
+            return Task("FYI update: the earlier change is withdrawn", ["Update: the earlier change was reversed. Nothing for you to do."])
+        if c.kind == "withdraw" and c.seen:  # saw it, never marked it done: cancel the task, short notice
+            return Task(f"{c.team}: decision withdrawn, stop work",
+                        ["Stop: the decision was reversed and this task is cancelled.", "If you already changed anything for it, put it back and tell your manager."])
         if c.kind == "withdraw":  # not started: nothing to undo
             return Task(f"{c.team}: decision withdrawn, stand down",
                         ["Stand down: the earlier instruction no longer applies, you do not need to do anything for it."])
@@ -175,10 +188,10 @@ class LLMTranslator:
             return t
 
 
-def context_for(ds, decision, recipient_id: str, items, kind: str, redacted: bool) -> TaskContext:
+def context_for(ds, decision, recipient_id: str, items, kind: str, redacted: bool, tier: str = "need_to_act", seen: bool = False) -> TaskContext:
     emp = ds.employees[recipient_id]
     wi = [ds.work_items[r.work_id] for r in items]
     work = ", ".join(f"{w.work_id} {w.deliverable} (due {w.due_date or 'n/a'})" for w in wi)
     text = None if redacted else (decision.decision_text or "")
     return TaskContext(emp.team, emp.role, kind, work, wi[0].deliverable if len(wi) == 1 else " and ".join(w.deliverable for w in wi),
-                       None if redacted else decision.decision_type, detect_topic(text) if text else None, extract_detail(text) if text else None, redacted)
+                       None if redacted else decision.decision_type, detect_topic(text) if text else None, extract_detail(text) if text else None, redacted, tier, seen)

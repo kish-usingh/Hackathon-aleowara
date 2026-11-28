@@ -20,6 +20,25 @@ streamlit run app.py                                    # http://localhost:8501
 
 First time in the app: **Home → Load the refund demo data → Quick switch: Boss → New decision**, type *"Reduce refund window to 14 days."* and follow it through.
 Or press **Guided tour**. The full script for an 8-minute demo is in `PROJECT_GUIDE.txt` section 8.
+The app opens straight into the workspace in a labelled **solo demo mode**: one person plays every role, switched with the sidebar buttons ("Boss", "Approver", "Support", "Finance").
+
+**Real per-person logins are optional** (for a multi-device demo). Turn them on with an environment variable:
+
+```bash
+RIPPLE_REQUIRE_LOGIN=1 streamlit run app.py
+```
+
+Each person then signs in as themselves and all sessions share one ledger. Passwords are created on first start and saved on this machine only, in `state/credentials.csv` (git-ignored, owner-only);
+passwords are stored salted and hashed, and five wrong attempts lock that person for 30 seconds. Reset one with `python -m ripple users --reset E017`.
+This is demo-grade authentication for a local network: no TLS, no session expiry. Do not expose it to the internet.
+
+**Before running a decisions file you have not seen** (the jury's unseen set), check it first. It is a dry run that sends nothing:
+
+```bash
+python -m ripple preflight YOUR_FILE.csv        # exit 0 safe, 1 needs attention, 2 cannot run
+```
+
+The same check runs automatically on the **Intake** file tab, before the Run button.
 
 ## Scope
 
@@ -54,6 +73,12 @@ flowchart LR
 this is what is scored, and no approval step or email can interfere with it. Decisions *created inside* Ripple go through proposal, approval, email and confirmation.
 Both paths call the same `Engine.submit`, and a test proves they return identical sets.
 
+**Drafts, tiers and reversals (workflow path only).** When a decision maker sends a decision, Ripple drafts a different message for every affected person: *Full context* (reason and numbers),
+*Need to act* (what changed, start date, steps) or *FYI only* (one line). The private fields are filtered out before any message is written (`ripple/tiers.py`). The decision maker edits any message,
+the manager approves them as written (sent at once) or edits them, which sends the final text back to the decision maker to confirm before anything goes out. On a reversal a table shows, per person,
+whether they received the original and what will happen: not started or only seen gets a short stop notice, finished gets a new UNDO task, never received gets nothing.
+A hand-designed demo map for this is in `data/PS02_refund_policy_demo.xlsx` (explained in `docs/refund-policy-map.md`; for demos only, never for scoring).
+
 ### The rules (workbook `Rules` sheet) and where they live
 
 | Rule | Meaning | Code |
@@ -83,12 +108,12 @@ Both paths call the same `Engine.submit`, and a test proves they return identica
 | `decisions` | every processed decision: state (`draft, approved, reversed, reversal, rejected`), its affected work items and recipients |
 | `actions` | one row per person per decision: `kind` (act, withdraw, review), `status` (pending, acknowledged, done, withdrawn), the **already-redacted** title/body/path for that person, timestamps |
 | `events` | audit log of everything that happened |
-| `proposals` | decisions created inside Ripple: author, approver, state, the impact preview |
+| `proposals` | decisions created inside Ripple: author, approver, state (`pending`, `awaiting_author`, `confirmed`, `approved`, `rejected`), the impact preview, the per-person drafts and their edit history |
 | `emails` | every email: kind, recipient, subject, body, delivery status, attempts |
 
 Timestamps follow the workbook convention (ISO local time, IST, +05:30).
 
-## Assumptions (full list: `requirement.md` section 6)
+## Assumptions (full list: `requirement.md` section 6; every ambiguous rule, its measured impact and the questions for the organizers: [`docs/ambiguity-register.md`](docs/ambiguity-register.md))
 
 1. A draft or non-approved decision produces empty work-item and recipient sets.
 2. A reversal returns the referenced decision's work items and recipients (R5 "same affected scope"); it creates no new impact.
@@ -124,16 +149,25 @@ Timestamps follow the workbook convention (ISO local time, IST, +05:30).
 | pytest | 9.2.0 | MIT | tests |
 
 Everything else is the Python standard library (`sqlite3`, `csv`, `json`, `argparse`, `dataclasses`, `email`, `smtplib`). No model, API or paid service is required.
-**Tools:** this code, its tests and its documents were written with Claude Code (Anthropic) assisting. A teammate-supplied prototype (`ripple_graph.py`) was reviewed and four of its ideas
-re-implemented here (rings, closed-work list, self-checks, a detail command); nothing was copied. Data: `PS02_Ripple_Effect.xlsx` from the INNOVEDAM participant pack, unmodified.
+**AI tools used (disclosure, Challenge Book p.16):**
+- **Claude Code** (Anthropic) assisted the main build of this project: code, tests and documents.
+- **`ripple_graph.py`**, an early prototype, was generated by an AI assistant (Claude, Anthropic, in a chat session) at a team member's request and shared with the team.
+  It was reviewed and four of its ideas were re-implemented here (rings, closed-work list, self-checks, a detail command). No code was copied.
+- `TODO-HUMAN`: add any other AI tool the team actually used (for example Google Antigravity for a hardening pass), or delete this line.
+- **No AI model runs inside the product.** An optional LLM hook exists but is off by default.
+
+**Data:** `PS02_Ripple_Effect.xlsx` from the INNOVEDAM participant pack, unmodified.
 
 ## Team and contributions
 
-| Member | Role | What they built |
+> **Human action required.** Each member fills in their own row, based on real history: `git shortlog -sne --all` and `git log --author="<name>" --stat`.
+> Do not list work you did not do. Each member should make real commits, under their own identity, for the work they actually do.
+
+| Member (GitHub user) | Role | Concrete deliverables (files, commits) |
 |---|---|---|
-| _(name)_ | | |
-| _(name)_ | | |
-| _(name)_ | | |
-| _(name)_ | | |
+| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
+| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
+| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
+| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
 
 More: `PROJECT_GUIDE.txt` (how it works, how to run, demo script, what to do if the data changes, likely jury questions), `requirement.md`, `build-plan.md`.

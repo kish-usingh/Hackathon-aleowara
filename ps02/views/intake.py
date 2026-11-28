@@ -8,16 +8,29 @@ import pandas as pd
 import streamlit as st
 
 from ripple.evaluate import read_key, score_against_key
+from ripple.preflight import run_preflight
 from ripple.export import COLUMNS, detail_rows, rows as export_rows, DETAIL_COLUMNS
 from ripple.model import DataError, order_decisions, parse_decision, read_decisions_file
 from ripple.understand import TYPES
-from ui_common import get_ds, intake_result, live, me, new_system, role, say, title, who
+from ui_common import data_label, get_ds, intake_result, live, me, render_preflight, role, say, title, who
 
 ds, m = get_ds(), me()
 sy = live()
+
+
+def _save_upload(up) -> str:
+    """Write an uploaded file to a temp folder once per distinct content, so a page refresh does not leak a new file every time."""
+    import hashlib
+    data = up.getvalue()
+    d = st.session_state.setdefault("intake_tmpdir", tempfile.mkdtemp(prefix="ripple_intake_"))
+    path = Path(d) / f"{hashlib.sha1(data).hexdigest()[:12]}{Path(up.name).suffix.lower()}"
+    if not path.exists():
+        path.write_bytes(data)
+    return str(path)
 title("📥 Intake", "Record decisions that are already decided: approved, draft or reversed. They go straight to the rule engine (no approval step, no email).")
 say("<b>Why this page exists.</b> The book says the system must <i>accept and interpret finalized decisions and avoid acting on drafts</i>, and that the jury will "
     "<i>introduce approved, draft and reversed decisions</i> and then <i>inspect redacted content and action status</i>. Do that here. "
+    "On the file tab, Ripple first runs a <b>preflight</b> (a dry run that sends nothing) and tells you whether the file is safe to run. "
     "Decisions typed on <b>New decision</b> go through approval instead. The two lists of affected items and people are shown to everyone because they are what gets scored; "
     "message content still respects clearance.")
 
@@ -63,21 +76,24 @@ with tab_file:
     st.caption("Same columns as the Decisions sheet. Decisions run strictly in order so a reversal can find the decision it reverses.")
     up = st.file_uploader("Decisions file (.xlsx / .csv / .json)", type=["xlsx", "csv", "json"], key="intake_file")
     o1, o2 = st.columns(2)
-    fresh = o1.checkbox("Start from an empty workspace first (recommended for a clean run)", True, help="Clears proposals and tasks in this browser session; the data stays.")
+    fresh = o1.checkbox("Start from an empty workspace first (recommended for a clean run)", True, help="Clears proposals, tasks and emails in the shared workspace (everyone sees it); the data and logins stay.")
     by_time = o2.checkbox("Process in timestamp order instead of file order", False)
     key_up = st.file_uploader("Key file (optional): decision_id + work item ids + recipient ids", type=["csv", "xlsx", "json"], key="intake_key")
-    if up is not None and st.button("Run in order", type="primary", key="file_go"):
+    pf, tmp = None, None
+    if up is not None:
+        tmp = _save_upload(up)  # once per distinct file content
+        pf = run_preflight(ds, tmp, by_time, data_label())
+        render_preflight(pf)
+    if up is not None and st.button("Run in order", type="primary", key="file_go", disabled=not (pf and pf.can_run)):
         try:
-            with tempfile.NamedTemporaryFile(suffix=Path(up.name).suffix, delete=False) as fh:
-                fh.write(up.getvalue())
-            decisions = order_decisions(read_decisions_file(fh.name), by_time)
+            decisions = order_decisions(read_decisions_file(tmp), by_time)
             key = None
             if key_up is not None:
                 with tempfile.NamedTemporaryFile(suffix=Path(key_up.name).suffix, delete=False) as kf:
                     kf.write(key_up.getvalue())
                 key = read_key(kf.name)
             if fresh:
-                st.session_state.live = new_system()
+                live().clear_workspace()
                 st.session_state.pop("open_decision", None)
             target_sys = live()
             outs = [target_sys.ingest_finalized(d) for d in decisions]

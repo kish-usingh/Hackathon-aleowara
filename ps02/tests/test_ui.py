@@ -42,7 +42,8 @@ def test_empty_workspace_offers_three_ways_in(app):
 
 def test_full_crm_flow_boss_to_department_to_undo(app):
     [b for b in app.button if "refund demo" in b.label][0].click().run()
-    assert "refund demo" in app.session_state.data_label
+    import json, os
+    assert "refund demo" in json.loads((Path(os.environ["RIPPLE_STATE_DIR"]) / "active_dataset.json").read_text())["label"]  # a SHARED setting, not per-session
     btn(app, "qs_0").click().run()  # sign in as the boss
     app.switch_page("views/new_decision.py").run()
     btn(app, "und_btn").click().run()
@@ -110,9 +111,10 @@ def test_changed_data_still_loads_every_page(app, tmp_path):
         ws.title = ws.title.replace("_", " ")
     p = tmp_path / "changed.xlsx"
     wb.save(p)
+    import json, os
+    (Path(os.environ["RIPPLE_STATE_DIR"])).mkdir(parents=True, exist_ok=True)
+    (Path(os.environ["RIPPLE_STATE_DIR"]) / "active_dataset.json").write_text(json.dumps({"path": str(p), "label": "changed.xlsx"}))
     at = AppTest.from_file(APP, default_timeout=60)
-    at.session_state["ds"] = load_dataset(p)
-    at.session_state["data_label"] = "changed.xlsx"
     at.run()
     for page in PAGES:
         at.switch_page(f"views/{page}.py").run()

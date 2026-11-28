@@ -83,6 +83,17 @@ benchmark path (decisions that arrive already Approved still go straight to the 
 | F27 | Dataset time convention | Timestamps are ISO local time, IST (+05:30); naive input is read as IST. | `test_timestamps_follow_the_dataset_ist_convention` |
 | F28 | Traceability | Every PS-02 sentence in the book maps to a feature and a test; the pointers are machine-checked. | `tests/test_traceability.py` |
 
+### 4e. Jury preflight
+| # | Capability | Requirement | Acceptance check |
+|---|---|---|---|
+| F29 | Check a file before running it | A dry run, on a scratch ledger, of an incoming decisions file. It reports file validity and decision count, the processing order, drafts and reversals found, reversals whose target has not appeared earlier, whether the scored exports can be produced, and a result: SAFE TO RUN, NEEDS ATTENTION or CANNOT RUN. It acts on nothing and changes no scoring behaviour. It shows the readings we run with (`docs/ambiguity-register.md`) and how many decisions in the file depend on each. It warns if the refund demo variant is the active data. | `tests/test_preflight.py` |
+
+### 4f. Solo mode by default, real logins opt-in
+| # | Capability | Requirement | Acceptance check |
+|---|---|---|---|
+| F30 | Never lock anyone out | By default the app opens straight into the workspace in a labelled solo demo mode; no password is needed. | `tests/test_login_ui.py::test_default_has_no_login_screen_and_is_labelled_solo`, `test_the_default_is_off_in_code` |
+| F31 | Real logins when asked for | With `RIPPLE_REQUIRE_LOGIN=1`: per-person sign-in, salted and hashed passwords, 30-second lockout after five wrong attempts, no way to switch person, and one shared ledger across sessions. | `tests/test_login_ui.py`, `tests/test_multiuser.py` |
+
 ## 5. Benchmark (10 marks) and how each is addressed
 | Criterion | Marks | Approach |
 |---|---|---|
@@ -134,7 +145,7 @@ Scoring metric: set F1 on work-item IDs and recipient IDs per decision, `F1 = 2P
 ## 7. Non-functional requirements
 - Runs locally, no paid API, no network, open stack (Python, SQLite, Streamlit, standard-library email/smtplib).
 - Deterministic: same input gives same output; cycles terminate.
-- State persists in SQLite so sequential tests and restarts work; `--fresh` / "Reset ledger" gives a clean run.
+- State persists in SQLite so sequential tests and restarts work; `--fresh` (CLI) or "Start from an empty workspace" (Intake) gives a clean run.
 - Failure handling: bad files exit with a clear message (exit code 2); a failing decision rolls back and is logged, others continue.
 - All data synthetic; no real employee data.
 

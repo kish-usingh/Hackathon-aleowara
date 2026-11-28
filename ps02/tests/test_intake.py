@@ -2,6 +2,7 @@
 import json
 
 from ripple.intake import Engine
+from ripple.translate import TemplateTranslator
 
 
 def test_draft_produces_nothing(eng, mk):
@@ -58,14 +59,52 @@ def test_reversal_withdraws_pending_actions(eng, mk):
     assert eng.decision_states() == {"A": "reversed", "R": "reversal"}
 
 
-def test_reversal_of_acknowledged_action_asks_for_review(eng, mk):
+def test_reversal_of_a_finished_task_creates_an_undo_task(ds, mk):
+    eng = Engine(ds, translator=TemplateTranslator())  # wording comes from the department translator, as in the real workflow
+    """Done -> a NEW undo task (kind 'review'), which the person can complete. Not started -> a short notice."""
+    a = eng.submit(mk(decision_id="A", root_work_id="W002"))
+    first = next(x for x in eng.ledger() if x["recipient_id"] == a.recipient_ids[0])
+    assert eng.complete(first["action_id"], first["recipient_id"])
+    eng.submit(mk(decision_id="R", decision_type="Reverse", reverses_id="A"))
+    notices = {x["recipient_id"]: x for x in eng.ledger() if x["decision_id"] == "R"}
+    assert notices[first["recipient_id"]]["kind"] == "review" and "UNDO" in notices[first["recipient_id"]]["title"]
+    assert {n["kind"] for r, n in notices.items() if r != first["recipient_id"]} == {"withdraw"}
+    undo = notices[first["recipient_id"]]
+    assert eng.complete(undo["action_id"], undo["recipient_id"])  # the undo task is a real task
+    assert next(x for x in eng.ledger() if x["action_id"] == undo["action_id"])["status"] == "done"
+
+
+def test_reversal_of_a_seen_but_unfinished_task_is_a_short_stop_notice(ds, mk):
+    eng = Engine(ds, translator=TemplateTranslator())  # wording comes from the department translator, as in the real workflow
+    """Seen is not started-and-finished: cancel the task with a short notice, do not demand an undo."""
     a = eng.submit(mk(decision_id="A", root_work_id="W002"))
     first = next(x for x in eng.ledger() if x["recipient_id"] == a.recipient_ids[0])
     assert eng.acknowledge(first["action_id"], first["recipient_id"])
     eng.submit(mk(decision_id="R", decision_type="Reverse", reverses_id="A"))
-    kinds = {x["recipient_id"]: x["kind"] for x in eng.ledger() if x["decision_id"] == "R"}
-    assert kinds[first["recipient_id"]] == "review"
-    assert set(kinds.values()) == {"review", "withdraw"}
+    n = next(x for x in eng.ledger() if x["decision_id"] == "R" and x["recipient_id"] == first["recipient_id"])
+    assert n["kind"] == "withdraw" and "stop" in n["title"].lower() and "UNDO" not in n["title"]
+    assert next(x for x in eng.ledger() if x["action_id"] == first["action_id"])["status"] == "withdrawn"  # the original task is cancelled
+    assert not eng.complete(n["action_id"], n["recipient_id"])  # a stand-down notice is not a task
+
+
+def test_people_who_never_got_the_original_get_nothing_on_reversal(eng, mk):
+    a = eng.submit(mk(decision_id="A", root_work_id="W048"))  # W048 -> W049 (CLOSED): its owner E027 never received anything
+    eng.submit(mk(decision_id="R", decision_type="Reverse", reverses_id="A"))
+    told = {x["recipient_id"] for x in eng.ledger() if x["decision_id"] == "R"}
+    assert told == set(a.recipient_ids) and "E027" not in told
+    assert not any(x["recipient_id"] == "E027" for x in eng.ledger())
+
+
+def test_fyi_people_get_a_one_line_update_never_an_undo_task(ds, mk):
+    eng = Engine(ds, translator=TemplateTranslator())  # wording comes from the department translator, as in the real workflow
+    a = eng.submit(mk(decision_id="A", root_work_id="W002"))
+    first = next(x for x in eng.ledger() if x["recipient_id"] == a.recipient_ids[0])
+    eng.db.execute("UPDATE actions SET tier='fyi' WHERE action_id=?", (first["action_id"],))
+    eng.db.commit()
+    assert eng.complete(first["action_id"], first["recipient_id"])  # even if they marked it done
+    eng.submit(mk(decision_id="R", decision_type="Reverse", reverses_id="A"))
+    n = next(x for x in eng.ledger() if x["decision_id"] == "R" and x["recipient_id"] == first["recipient_id"])
+    assert n["kind"] == "withdraw" and "FYI" in n["title"] and "Nothing for you to do" in n["body"]
 
 
 def test_reversal_of_draft_target_is_noop(eng, mk):

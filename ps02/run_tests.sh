@@ -16,6 +16,7 @@ $PY -m ripple run --decisions tests/fixtures/jury_style_sample.csv --out $R/expo
 echo "== redaction samples (same decisions, two clearances) =="
 $PY -m ripple inbox E026 > $R/samples/inbox_E026_internal_clearance.txt
 $PY -m ripple inbox E023 > $R/samples/inbox_E023_confidential_clearance.txt
+echo "== ambiguity analysis (how much each alternative reading would change) =="; $PY scripts/ambiguity_analysis.py > $R/ambiguity_analysis.txt; head -1 $R/ambiguity_analysis.txt
 echo "== data check =="; $PY -m ripple check-data | tee $R/test_output/check_data.txt
 echo "== refund demo data check =="; $PY -m ripple check-data data/PS02_refund_demo.xlsx | tee $R/test_output/check_data_refund_demo.txt | tail -2
 echo "== evaluation evidence (executes every scenario) =="; $PY -m ripple report --out $R/evaluation_report.md | tail -2

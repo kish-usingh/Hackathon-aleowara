@@ -38,7 +38,7 @@ First-principles reasoning, from "what must be true for a decision to be safely 
 7. Promises should be machine-checked, so eight invariants run against the live ledger and mailbox.
 8. The benchmark must not regress, so already-Approved input keeps its direct path and sends no email.
 
-Review of the supplied `ripple_graph.py` (adopted / not adopted):
+Review of the supplied `ripple_graph.py` (an AI-generated prototype; see the README disclosure) (adopted / not adopted):
 | Idea | Decision |
 |---|---|
 | "Rings" (distance from the decision) | adopted: `propagate.rings`, ring labels in graph, approval email and CLI |
@@ -87,7 +87,7 @@ Review of the supplied `ripple_graph.py` (adopted / not adopted):
 |---|---|
 | Jury key treats an edge case differently (reversal of reversal, double reversal, draft target) | Behaviour is isolated in `intake._reversal`; one place to change |
 | Jury key expects decider excluded or manager added as recipient | R3 says owners only; change in `recipients_of` if clarified |
-| Jury decisions reuse practice IDs | Run with a fresh ledger (`--fresh`, "Reset ledger", or the jury upload which uses a new in-memory ledger) |
+| Jury decisions reuse practice IDs | Run with a fresh ledger (`--fresh`, or "Start from an empty workspace" on the Intake file tab). Run `python -m ripple preflight FILE` first |
 | Jury file has different column casing/order | Header names are lower-cased and matched by name; csv/xlsx/json accepted |
 | Our oracle shares our reading of the rules | Reported as consistency, not accuracy. Hand-checked cases cover R3 and R5 |
 

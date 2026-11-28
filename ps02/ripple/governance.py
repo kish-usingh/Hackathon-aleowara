@@ -57,7 +57,8 @@ def _path_text(ds: Dataset, r: Reached, viewer: str, redact_all: bool, origin: s
 
 
 def render(ds: Dataset, decision: Decision, recipient_id: str, items: list[Reached],
-           kind: str = "act", confidential: bool | None = None, translator=None, subject: Decision | None = None) -> Message:
+           kind: str = "act", confidential: bool | None = None, translator=None, subject: Decision | None = None,
+           tier: str = "need_to_act", seen: bool = False) -> Message:
     """Build the single consolidated message for one recipient and one decision.
 
     With a translator the message carries a department-specific task. The translator is only ever handed the decision's text when
@@ -76,16 +77,19 @@ def render(ds: Dataset, decision: Decision, recipient_id: str, items: list[Reach
     task = None
     if translator is not None:
         from .translate import context_for
-        task = translator.task(context_for(ds, subject or decision, recipient_id, items, kind, redact))  # for a reversal, `subject` is the decision being undone
+        task = translator.task(context_for(ds, subject or decision, recipient_id, items, kind, redact, tier, seen))  # for a reversal, `subject` is the decision being undone
 
     if redact:
         head = {"act": "Action required on a confidential decision",
                 "withdraw": "Earlier instruction withdrawn (confidential decision)",
-                "review": "Earlier instruction withdrawn: please review (confidential decision)"}[kind]
+                "review": "Earlier instruction withdrawn: please undo what you did (confidential decision)"}[kind]
         body = (f"Details of this decision are withheld. {SAFE_ACTION} "
                 f"Affected work: {mine}."
                 + (f" Contact: {mgr}." if mgr else ""))
-        if kind != "act":
+        if kind == "review":  # they had finished the task: say so, do not tell them to "stand down"
+            body = (f"A confidential decision you were notified about has been reversed. You had finished the task for: {mine}. "
+                    f"Confirm with your manager{f' ({mgr})' if mgr else ''}.")
+        elif kind != "act":
             body = (f"A confidential decision you were notified about has been reversed. "
                     f"Stand down on: {mine}. Confirm with your manager{f' ({mgr})' if mgr else ''}.")
         if task:
@@ -100,8 +104,8 @@ def render(ds: Dataset, decision: Decision, recipient_id: str, items: list[Reach
             head = f"Decision {decision.reverses_id} reversed: instruction withdrawn"
             body = f"Withdraw the earlier instruction for {mine}. {text}"
         else:
-            head = f"Decision {decision.reverses_id} reversed: review what you acknowledged"
-            body = f"You had acknowledged the earlier instruction. Review and undo any change made for {mine}. {text}"
+            head = f"Decision {decision.reverses_id} reversed: undo what you did"
+            body = f"You had finished the earlier instruction. Undo any change made for {mine}. {text}"
         if task:
             head = task.headline
             shown = subject or decision

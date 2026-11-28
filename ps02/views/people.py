@@ -4,7 +4,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from ui_common import esc, get_ds, live, me, role, title
+from ui_common import esc, get_ds, is_solo, live, me, role, title
 
 ds, sy = get_ds(), live()
 title("👥 People", "Everyone in the company, their clearance, and how much is on their plate.")
@@ -26,7 +26,7 @@ if clr:
     mask &= df["clearance"].isin(clr)
 view = df[mask]
 st.dataframe(view, hide_index=True, width="stretch", height=480)
-pick = st.selectbox("Sign in as this person", list(view["id"]), format_func=lambda e: f"{role(e)} · {e}") if len(view) else None
+pick = st.selectbox("Sign in as this person", list(view["id"]), format_func=lambda e: f"{role(e)} · {e}") if (len(view) and is_solo()) else None
 if pick and st.button("Sign in as this person"):
     st.session_state.me_id = pick
     st.session_state.me_pick = pick

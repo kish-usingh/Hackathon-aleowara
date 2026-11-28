@@ -12,7 +12,7 @@ from ripple.evaluate import benchmark
 from ripple.export import COLUMNS, rows as export_rows
 from ripple.intake import Engine
 from ripple.model import DEFAULT_WORKBOOK, DataError, load_dataset, read_decisions_file
-from ui_common import data_label, get_ds, go_cb, live, reset_all, say, stat, title, use_official_data, use_refund_demo
+from ui_common import data_label, get_ds, go_cb, live, me, render_readings_in_force, reset_all, say, stat, title, use_official_data, use_refund_demo, use_refund_policy_demo, use_uploaded_workbook
 
 ds, sy = get_ds(), live()
 title("⚙️ Data & scoring", "Load different data, see how the engine scores, and run the jury's unseen decisions.")
@@ -26,7 +26,11 @@ c1, c2 = st.columns(2)
 if demo_file.exists():
     c1.button("🍔 Use the refund demo data", on_click=use_refund_demo, width="stretch",
               help="Official workbook plus two extra links so a refund decision reaches both Finance and Support. For demos only, not for scoring.")
-if "ds" in st.session_state:
+policy_file = demo_file.parent / "PS02_refund_policy_demo.xlsx"
+if policy_file.exists():
+    st.button("🗺️ Use the refund policy map (9 teams, 13 links, each justified)", on_click=use_refund_policy_demo, width="stretch",
+              help="Official workbook plus one hand-designed program. Shows tiers (full / need to act / FYI) and a reversal with a never-told person. See docs/refund-policy-map.md. For demos only.")
+if data_label() != "the hackathon workbook":
     c2.button("↩ Go back to the hackathon data", on_click=use_official_data, width="stretch")
 up_data = st.file_uploader("Load a different company workbook (.xlsx)", type=["xlsx"], key="data_up")
 if up_data is not None:
@@ -43,9 +47,8 @@ if up_data is not None:
         st.success("This workbook can be used." + (" (with the warnings above)" if rep.warnings else ""))
         if st.button("Use this data", type="primary", key="use_data"):
             try:
-                st.session_state.ds = load_dataset(fh.name)
-                st.session_state.data_label = up_data.name
-                reset_all()
+                load_dataset(fh.name)  # fail here, with a plain message, before anything is switched
+                use_uploaded_workbook(up_data.getvalue(), up_data.name)
                 st.rerun()
             except DataError as ex:
                 st.error(str(ex))
@@ -57,6 +60,9 @@ st.markdown("### Scorecard")
 say("The jury feeds decisions that are <b>already approved or draft</b> and scores <b>sets</b>: which work items and which people, using precision, recall and F1 "
     "(both empty counts as correct). That path goes straight to the rule engine. The approval and email workflow is for decisions created inside the system.")
 st.caption("No official answer key is released for the 60 practice decisions. Our key comes from a separate second implementation of the workbook rules (R1–R5). The jury's real key stays secret.")
+with st.expander("Readings we run with (what the score depends on)"):
+    st.caption("Where the rules leave room we chose a reading and measured what it would change: docs/ambiguity-register.md. These are unchanged by any check.")
+    render_readings_in_force()
 if st.button("Score the practice decisions", type="primary"):
     outs = Engine(ds).run_sequence(ds.decisions)
     rows_, s = benchmark(ds, ds.decisions, outs)
@@ -76,5 +82,5 @@ if st.button("Load the historical decisions", key="replay"):
 
 st.divider()
 st.markdown("### Unseen test (jury file)")
-st.caption("The jury's unseen decisions are run on the Intake page, where you can also introduce single approved, draft and reversed decisions, inspect redacted content and action status, and compare with a key.")
+st.caption("The jury's unseen decisions are checked (preflight) and run on the Intake page, where you can also introduce single approved, draft and reversed decisions, inspect redacted content and action status, and compare with a key.")
 st.button("📥 Open Intake", type="primary", on_click=go_cb, args=("intake",))

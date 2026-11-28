@@ -86,7 +86,7 @@ else:
             snap["out2"] = r.outcome
         elif step == 4:
             a = next(x for x in dm.engine.inbox(S.ack_person) if x["decision_id"] == did)
-            dm.engine.acknowledge(a["action_id"], S.ack_person)
+            dm.engine.complete(a["action_id"], S.ack_person)
             snap["acked"] = [x for x in dm.engine.ledger() if x["decision_id"] == did]
         elif step == 5:
             rp = dm.propose_reversal(did, S.author)
@@ -177,7 +177,7 @@ else:
             say("In this data the story decision is not confidential, so everyone sees the same email. (With confidential decisions, uncleared people get a redacted version.)")
             email_card(next(e for e in snap["emails2"] if e["kind"] == "act"))
     elif view == 4:
-        say(f"The <b>{esc(role(S.ack_person))}</b> presses Acknowledge, so Ripple now knows they have seen it. The others are still <b>waiting</b>. "
+        say(f"The <b>{esc(role(S.ack_person))}</b> marks their task <b>done</b>, so Ripple knows the work was really carried out. The others are still <b>waiting</b>. "
             "If nobody responds, Ripple reminds them after a day and copies their manager.")
         led = pd.DataFrame(snap["acked"])[["recipient_id", "status", "acknowledged_at"]]
         led.insert(0, "person", led["recipient_id"].map(lambda e: f"{role(e)} ({e})"))
@@ -198,7 +198,7 @@ else:
     elif view == 5:
         rp = snap["rp"]
         say(f"The decision is withdrawn. It goes through the <b>same approval</b>, so it cannot be undone casually. Everyone who got an instruction is emailed. "
-            f"The <b>{esc(role(S.ack_person))}</b> had already acknowledged, so they are asked to <b>review and undo</b> anything they changed. The others just stand down.")
+            f"The <b>{esc(role(S.ack_person))}</b> had already <b>finished</b>, so they get a new <b>UNDO task</b>. Anyone who had not started just gets a short stop notice, and anyone who never received the original gets nothing.")
         ems = [e for e in snap["emails5"] if e["kind"] in ("review", "withdraw", "confirmation")]
         timeline(ems)
         left, right = st.columns(2)
@@ -212,7 +212,7 @@ else:
         with right:
             st.markdown(f"##### {esc(role(S.ack_person))}'s email")
             email_card(next(e for e in snap["emails5"] if e["to_id"] == S.ack_person and e["kind"] in ("review", "withdraw")))
-        notice("someone who had acknowledged gets “please review”, someone who had not gets “stand down”. Then the decision maker is confirmed.")
+        notice("someone who finished gets an UNDO task, someone who had not started gets “stand down”. Then the decision maker is confirmed.")
     else:
         checks = snap["checks"]
         say("After every action Ripple can re-verify its own promises against the ledger and the mailbox. A leak, an out-of-order email or an action before approval would turn a line red.")

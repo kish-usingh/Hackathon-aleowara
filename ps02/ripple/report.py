@@ -113,11 +113,11 @@ def scenarios(ds: Dataset, refund_ds: Dataset | None, workbook: str, jury_csv: s
 
     def d3():
         s = RippleSystem(ds); p = s.propose(replace(ds.decisions_by_id["B008"], status="draft")); s.approve(p["proposal_id"], p["approver_id"])
-        a = next(x for x in s.engine.inbox("E012") if x["decision_id"] == "B008"); s.engine.acknowledge(a["action_id"], "E012")
+        a = next(x for x in s.engine.inbox("E012") if x["decision_id"] == "B008"); s.engine.complete(a["action_id"], "E012")
         rp = s.propose_reversal("B008", "E030", "B010"); s.approve(rp["proposal_id"], rp["approver_id"])
         k = {x["recipient_id"]: x["kind"] for x in s.engine.ledger() if x["decision_id"] == "B010"}
-        return k["E012"] == "review" and k["E015"] == "withdraw", f"acknowledged person -> {k['E012']}; pending person -> {k['E015']}"
-    add("D3", "draft/reversal", "Acknowledged recipients are asked to review/undo; others stand down", "review vs withdraw", d3)
+        return k["E012"] == "review" and k["E015"] == "withdraw", f"person who finished -> {k['E012']} (UNDO task); person who had not started -> {k['E015']} (short notice)"
+    add("D3", "draft/reversal", "A finished task gets an UNDO task; a not-started one is cancelled with a short notice", "review vs withdraw", d3)
 
     def d4():
         e = eng(); e.submit(_d(decision_id="P1", status="Draft")); n0 = len(e.ledger())

@@ -84,7 +84,16 @@ def run(system) -> list[Check]:
             for t in texts:
                 if any(s in t for s in secrets):
                     bad.append(f"leak in action {a['action_id']}")
-    check("No confidential decision text, type or author reaches Internal clearance (ledger and email)", bad)
+    # tiers: the private reason (and the decision text, unless it is the public line) never reaches anyone below Full tier
+    from .tiers import find_leaks, private_terms
+    priv = {p["decision"].decision_id: private_terms(p["brief"], p["decision"].decision_text) for p in system.proposals() if p.get("brief")}
+    for a in actions:
+        terms = priv.get(a["decision_id"])
+        if terms and a["kind"] == "act" and a.get("tier") != "full":
+            texts = [a["title"], a["body"]] + [f"{e['subject']} {e['body']}" for e in emails if e["action_id"] == a["action_id"]]
+            if any(find_leaks(t, terms) for t in texts):
+                bad.append(f"private text in a {a.get('tier')} message (action {a['action_id']})")
+    check("No confidential or private text (decision text, type, author, the private reason) reaches anyone who is not cleared or not at Full tier (ledger and email)", bad)
 
     # approvals: four-eyes and clearance
     bad = []

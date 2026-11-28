@@ -11,9 +11,11 @@ emp = ds.employees[m]
 title("✅ My work", f"Signed in as {role(m)} ({m}) · {emp.clearance} clearance. Switch person in the sidebar to see someone else's view.")
 show_note()
 
-approvals = [p for p in sy.proposals("pending") if m in eligible_approvers(ds, p["decision"]) and m != p["proposer_id"]]
+approvals = [p for p in sy.open_proposals()
+             if (m in eligible_approvers(ds, p["decision"]) and m != p["proposer_id"] and p["state"] in ("pending", "confirmed"))
+             or (m == p["proposer_id"] and p["state"] == "awaiting_author")]
 if approvals:
-    st.markdown("### 🟡 Waiting for your approval")
+    st.markdown("### 🟡 Waiting for you")
     for p in approvals:
         d = p["decision"]
         with st.container(border=True):
