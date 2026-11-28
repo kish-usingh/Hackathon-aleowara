@@ -278,7 +278,7 @@ Full list is in requirement.md section 6. The ones most likely to matter:
   - Reminders run when asked (button / call), there is no background scheduler.
   - A confirmation that reports "partial delivery" is not re-sent after a successful retry; the retry fixes the emails themselves.
   - "Viewing as" an employee in the UI is a simulation, there is no login. Messages are in-app and email only (no Slack/push).
-  - The UI keeps a private in-memory ledger per browser session; Restart / reload starts clean. The CLI can persist with --db.
+  - The UI persists its workspace ledger in SQLite at ps02/.demo/ripple_ui.db (override with RIPPLE_UI_DB; tests use :memory:); use "Reset demo data" in the sidebar to start clean. The CLI can persist with --db.
 
 
 8. 8-MINUTE DEMO SCRIPT (book p.16: 1 + 1 + 3 + 1 + 2)

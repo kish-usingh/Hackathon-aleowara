@@ -77,7 +77,7 @@ with tab_file:
                     kf.write(key_up.getvalue())
                 key = read_key(kf.name)
             if fresh:
-                st.session_state.live = new_system()
+                st.session_state.live = new_system(fresh=True)
                 st.session_state.pop("open_decision", None)
             target_sys = live()
             outs = [target_sys.ingest_finalized(d) for d in decisions]

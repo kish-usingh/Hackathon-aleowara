@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *_scored.csv
+.demo/
+ps02/.demo/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*

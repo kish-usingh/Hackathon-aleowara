@@ -96,8 +96,24 @@ def get_translator():
     return LLMTranslator(llm) if llm else TemplateTranslator()
 
 
-def new_system() -> RippleSystem:
-    return RippleSystem(get_ds(), transport=transport_from_env(), translator=get_translator())
+def ui_db_path() -> str:
+    import os
+    from pathlib import Path
+    if "RIPPLE_UI_DB" in os.environ:
+        raw = os.environ["RIPPLE_UI_DB"].strip()
+        if raw and raw != ":memory:":
+            Path(raw).parent.mkdir(parents=True, exist_ok=True)
+        return raw or ":memory:"
+    if "PYTEST_CURRENT_TEST" in os.environ:
+        return ":memory:"
+    p = Path(__file__).resolve().parent / ".demo" / "ripple_ui.db"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return str(p)
+
+
+def new_system(*, db_path: str | None = None, fresh: bool = False) -> RippleSystem:
+    path = ui_db_path() if db_path is None else db_path
+    return RippleSystem(get_ds(), db_path=path, transport=transport_from_env(), translator=get_translator(), fresh=fresh)
 
 
 def live() -> RippleSystem:
@@ -106,9 +122,17 @@ def live() -> RippleSystem:
     return st.session_state.live
 
 
-def reset_all():
-    for k in ("live", "demo", "demo_view", "demo_done", "demo_snap", "story", "und", "open_decision", "note"):
+def reset_all(*, wipe_db: bool = True):
+    old = st.session_state.get("live")
+    if old is not None:
+        try:
+            old.db.close()
+        except Exception:
+            pass
+    for k in ("live", "demo", "demo_view", "demo_done", "demo_snap", "story", "und", "open_decision", "note", "intake_log", "intake_run", "confirm_reset_demo"):
         st.session_state.pop(k, None)
+    if wipe_db:
+        st.session_state.live = new_system(fresh=True)
 
 
 def story():

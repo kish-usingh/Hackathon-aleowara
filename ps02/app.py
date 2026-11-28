@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ui_common import PAGES, data_label, esc, get_ds, get_translator, inject_css, live, me, role
+from ui_common import PAGES, data_label, esc, get_ds, get_translator, inject_css, live, me, reset_all, role
 
 st.set_page_config(page_title="Ripple: decisions that reach the right people", page_icon="🌊", layout="wide")
 inject_css()
@@ -72,6 +72,20 @@ with st.sidebar:
         if emp:
             cols[i % 2].button(label, key=f"qs_{i}", on_click=set_me, args=(emp,), width="stretch")
     st.markdown("---")
+    if not st.session_state.get("confirm_reset_demo"):
+        if st.button("🗑 Reset demo data", key="reset_demo_btn", width="stretch"):
+            st.session_state.confirm_reset_demo = True
+            st.rerun()
+    else:
+        st.warning("Clear all proposals, actions, and emails in the demo ledger?")
+        rc1, rc2 = st.columns(2)
+        if rc1.button("Confirm reset", type="primary", key="reset_demo_confirm", width="stretch"):
+            reset_all(wipe_db=True)
+            st.session_state.note = "Demo data reset."
+            st.rerun()
+        if rc2.button("Cancel", key="reset_demo_cancel", width="stretch"):
+            st.session_state.pop("confirm_reset_demo", None)
+            st.rerun()
     st.caption(f"Data: **{data_label()}**")
     st.caption(f"Mail: {sy.mailer.transport.name.split(' (')[0]} · Language: {get_translator().name.split(' (')[0]}")
     st.caption("All data is synthetic. All emails go to @ripple.example.")

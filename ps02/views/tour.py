@@ -60,7 +60,7 @@ if S is None:
                "Use “Try it yourself”, or load different data in the last tab.")
 else:
     if "demo" not in st.session_state:
-        st.session_state.demo = new_system()
+        st.session_state.demo = new_system(db_path=":memory:")
         st.session_state.demo_view = 0
         st.session_state.demo_done = 0  # highest step already executed
         st.session_state.demo_snap = {"cast": {}}
