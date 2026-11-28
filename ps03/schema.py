@@ -30,6 +30,7 @@ CASE_COLS = [
     "case_id", "path",              # path: activities joined with PATH_SEP
     "elapsed_minutes", "longest_wait_activity", "longest_wait_minutes",
     "n_steps", "opened_at", "status", "route_authorization",
+    "priority", "complexity",       # copied from Cases (NA if absent); assess groups fast-path by complexity
     "flags",                        # list[str], case-level data-quality flags
 ]
 
