@@ -73,3 +73,31 @@ def test_ambiguous_or_unknown_text_target_is_not_guessed(ds):
     both = e.submit(parse_decision({"decision_id": "J1", "decision_type": "Reverse", "status": "Approved", "decision_text": "reverse B008 and B003"}))
     none = e.submit(parse_decision({"decision_id": "J2", "decision_type": "Reverse", "status": "Approved", "decision_text": "reverse the thing"}))
     assert both.outcome == "rejected" and none.outcome == "rejected"
+
+
+def test_security_audit_home_activity_and_defaults_do_not_leak(ds, monkeypatch):
+    """T11: Home recent activity hides confidential decision author/approver events from Internal viewers;
+    default mail transport is local outbox and default LLM is disabled."""
+    from ripple.llm import llm_from_env
+    from ripple.mail import OutboxTransport, transport_from_env
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.delenv("RIPPLE_MAIL", raising=False)
+    monkeypatch.delenv("RIPPLE_LLM", raising=False)
+    assert isinstance(transport_from_env(), OutboxTransport)
+    assert llm_from_env() is None
+
+    from pathlib import Path
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=60)
+    at.run()
+    sy = at.session_state.live
+    p = sy.propose(_confidential())
+    sy.approve(p["proposal_id"], p["approver_id"])
+
+    # Sign in as Internal-clearance viewer E026 (Operations) on Home page
+    at.session_state["me_id"] = "E026"
+    at.switch_page("views/home.py").run()
+    home_text = " ".join(m.value for m in at.markdown)
+    assert "SECRET-TEXT" not in home_text
+    assert "proposed decision C1" not in home_text
+    assert "approved decision C1" not in home_text

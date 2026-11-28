@@ -54,6 +54,7 @@ if not led:
 else:
     df = pd.DataFrame(led)[["action_id", "decision_id", "recipient_id", "kind", "status", "redacted", "work_ids", "withdrawn_by", "created_at", "acknowledged_at", "completed_at"]]
     df["work_ids"] = df["work_ids"].map(", ".join)
+    assert "title" not in df.columns and "body" not in df.columns
     c = st.columns(4)
     stat(c[0], len(df), "messages")
     stat(c[1], int((df.status == "pending").sum()), "pending")

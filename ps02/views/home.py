@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from ripple.workflow import eligible_approvers
-from ui_common import (activity, decisions_index, esc, get_ds, go_cb, live, me, role, say, show_note, stat, title, use_refund_demo)
+from ui_common import (activity, can_see_full, decisions_index, esc, get_ds, go_cb, live, me, role, say, show_note, stat, title, use_refund_demo)
 
 ds, sy, m = get_ds(), live(), me()
 idx = decisions_index(sy)

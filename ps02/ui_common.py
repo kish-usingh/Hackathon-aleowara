@@ -374,11 +374,15 @@ HUMAN = {"proposed": "proposed", "approved_by_approver": "approved", "rejected_b
 
 def activity(sy: RippleSystem, n: int = 8) -> list[tuple[str, str]]:
     out = []
+    conf = confidential_ids(sy)
+    cleared = clearance_ok(me())
     for e in sy.engine.events():
         if e["event"] not in HUMAN:
             continue
-        det = e["detail"] or ""
         did = e["decision_id"]
+        if did in conf and not cleared:
+            continue
+        det = e["detail"] or ""
         if e["event"] in ("completed", "acknowledged"):
             emp = det.split()[0]
             text = f"{role(emp)} ({emp}) {HUMAN[e['event']]} decision {did}"
