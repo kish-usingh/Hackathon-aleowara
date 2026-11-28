@@ -83,6 +83,14 @@ def cmd_submission_check(args) -> int:
     return 1 if any(r.status == "FAIL" for r in res) else 0
 
 
+def cmd_preflight(args) -> int:
+    from .preflight import format_preflight, run_preflight
+    items = run_preflight(port=args.port)
+    go, text = format_preflight(items)
+    print(text)
+    return 0 if go else 1
+
+
 def cmd_show(args) -> int:
     ds = load_dataset(args.workbook)
     d = ds.decisions_by_id.get(args.decision)
@@ -231,6 +239,9 @@ def main(argv=None) -> int:
     sp.set_defaults(fn=cmd_inbox)
     sp = sub.add_parser("submission-check", help="check p.16 submission deliverables, placeholders, tests, benchmark, and git hygiene")
     sp.set_defaults(fn=cmd_submission_check)
+    sp = sub.add_parser("preflight", help="run pre-demo checks (Python, packages, workbook, fast tests, jury sample, port 8501)")
+    sp.add_argument("--port", type=int, default=8501, help="Streamlit port to check (default 8501)")
+    sp.set_defaults(fn=cmd_preflight)
     args = ap.parse_args(argv)
     try:
         return args.fn(args)
