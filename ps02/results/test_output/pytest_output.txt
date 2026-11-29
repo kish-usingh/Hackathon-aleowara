@@ -307,4 +307,4 @@ tests/test_workflow.py::test_selfcheck_catches_leaked_email PASSED       [ 99%]
 tests/test_workflow.py::test_rings_helper PASSED                         [100%]
 
 - generated xml file: /Users/shashikantnirala/hackathon/ps02/results/test_output/junit.xml -
-============================= 298 passed in 12.58s =============================
+============================= 298 passed in 6.91s ==============================
