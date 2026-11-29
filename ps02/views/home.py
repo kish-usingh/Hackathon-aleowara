@@ -40,28 +40,29 @@ for p in sy.open_proposals():
     if m in eligible_approvers(ds, d) and m != p["proposer_id"] and p["state"] in ("pending", "confirmed"):
         shown = True
         left, right = st.columns([5, 1])
-        what = "📬 **Ready to send** (final messages confirmed)" if p["state"] == "confirmed" else "🟡 **Approval needed**"
-        left.markdown(f"{what}: {esc(d.decision_id)} · {esc('Reversal of ' + d.reverses_id if d.is_reversal else d.decision_type)} from "
-                      f"{esc(role(d.decider_id))}: “{esc(d.decision_text or '')}”")
+        what = "📬 <b>Ready to send</b> (final messages confirmed)" if p["state"] == "confirmed" else "🟡 <b>Approval needed</b>"
+        kind = "Reversal of " + d.reverses_id if d.is_reversal else d.decision_type
+        left.markdown(f'<div class="attn attn-amber">{what}: {esc(d.decision_id)} · {esc(kind)} from {esc(role(d.decider_id))}: “{esc(d.decision_text or "")}”</div>',
+                      unsafe_allow_html=True)
         right.button("Review", key=f"rv_{d.decision_id}", on_click=go_cb, args=("decisions", d.decision_id))
     elif m == p["proposer_id"] and p["state"] == "awaiting_author":
         shown = True
         left, right = st.columns([5, 1])
-        left.markdown(f"✏️ **{esc(role(p['approver_id']))} changed messages on {esc(d.decision_id)}.** Nothing has been sent. Confirm the final text.")
+        left.markdown(f"<div class='attn attn-rose'>✏️ <b>{esc(role(p['approver_id']))} changed messages on {esc(d.decision_id)}.</b> Nothing has been sent. Confirm the final text.</div>", unsafe_allow_html=True)
         right.button("Review", key=f"cf_open_{d.decision_id}", on_click=go_cb, args=("decisions", d.decision_id))
 mine = [a for a in sy.engine.inbox(m) if a["status"] in ("pending", "acknowledged") and a["kind"] in ("act", "review", "withdraw")]
 mine = [a for a in mine if not (a["kind"] == "act" and a["status"] == "done")]
 if mine:
     shown = True
     left, right = st.columns([5, 1])
-    left.markdown(f"📌 **{len(mine)} task(s) / message(s) waiting for you** · latest: {esc(mine[-1]['title'])}")
+    left.markdown(f"<div class='attn attn-blue'>📌 <b>{len(mine)} task(s) / message(s) waiting for you</b> · latest: {esc(mine[-1]['title'])}</div>", unsafe_allow_html=True)
     right.button("Open", key="mine_open", on_click=go_cb, args=("work",))
 waiting_mine = [p for p in sy.open_proposals() if p["proposer_id"] == m and p["state"] in ("pending", "confirmed")]
 if waiting_mine:
     shown = True
-    st.markdown(f"⏳ You have {len(waiting_mine)} decision(s) waiting for approval.")
+    st.markdown(f"<div class='attn attn-violet'>⏳ You have {len(waiting_mine)} decision(s) waiting for approval.</div>", unsafe_allow_html=True)
 if not shown:
-    st.markdown("✅ You're all caught up." + ("" if idx else " Start with the tour above."))
+    st.markdown("<div class='attn attn-green'>✅ You're all caught up." + ("" if idx else " Start with the tour above.") + "</div>", unsafe_allow_html=True)
 
 st.markdown("### Pipeline")
 cols = st.columns(4)

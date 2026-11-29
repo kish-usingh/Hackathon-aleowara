@@ -44,10 +44,10 @@ def board():
                 prog = f" · {x['progress'][0]}/{x['progress'][1]} done" if x["progress"] else ""
                 rev = " · reversal pending" if x.get("pending_reversal") else ""
                 if can_see_full(sy, x["id"], d.decider_id):
-                    st.markdown(f'<div class="kcard"><div class="id">{esc(x["id"])} · {esc(x["label"])}</div><div class="tx">{esc((d.decision_text or "")[:90])}</div>'
+                    st.markdown(f'<div class="kcard kc{ci}"><div class="id">{esc(x["id"])} · {esc(x["label"])}</div><div class="tx">{esc((d.decision_text or "")[:90])}</div>'
                                 f'<div class="mt">{esc(role(d.decider_id))} · {x["n"]} people{prog}{rev}</div></div>', unsafe_allow_html=True)
                 else:  # nothing about a confidential decision, not even its type, author or size, reaches an uncleared viewer
-                    st.markdown(f'<div class="kcard"><div class="id">{esc(x["id"])} · 🔒 Confidential</div><div class="tx">Details restricted for your clearance.</div></div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="kcard kc-conf"><div class="id">{esc(x["id"])} · 🔒 Confidential</div><div class="tx">Details restricted for your clearance.</div></div>', unsafe_allow_html=True)
                 st.button("Open", key=f"o_{x['id']}", on_click=open_card, args=(x["id"],), width="stretch")
             if len(items) > 12:
                 st.caption(f"+ {len(items) - 12} more")

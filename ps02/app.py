@@ -96,6 +96,11 @@ with st.sidebar:
     if require_login():
         st.button("Sign out", key="signout", on_click=sign_out, width="stretch")
     st.markdown("---")
+    st.markdown(
+        '<div class="key"><b>Colour key</b>'
+        '<span class="k k-amber">Needs you</span><span class="k k-blue">In progress or seen</span><span class="k k-green">Done</span>'
+        '<span class="k k-rose">Undo or problem</span><span class="k k-violet">Confidential or waiting on others</span><span class="k k-slate">FYI or withdrawn</span></div>',
+        unsafe_allow_html=True)
     st.caption(f"Data: **{data_label()}**")
     st.caption(f"Mail: {sy.mailer.transport.name.split(' (')[0]} · Language: {get_translator().name.split(' (')[0]}")
     st.caption("All data is synthetic. Emails to made-up addresses stay in the outbox.")

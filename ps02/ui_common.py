@@ -80,6 +80,73 @@ table.mx th {background:#F1F5F9;} table.mx td:first-child, table.mx th:first-chi
 .kcard .id {font-weight:700;} .kcard .tx {color:#334155; font-size:.9rem; margin:4px 0;} .kcard .mt {color:#64748B; font-size:.78rem;}
 .feed {border-left:3px solid #99D8D0; padding:2px 0 2px 12px; margin:6px 0; font-size:.92rem;} .feed small {color:#64748B;}
 .who {background:#E6F4F1; border:1px solid #99D8D0; border-radius:12px; padding:8px 12px; font-size:.9rem;}
+/* ===================== glass theme: soft pastel backdrop, frosted panels, one colour per meaning ===================== */
+:root {--amber:#E9951B; --amber-t:rgba(245,165,36,.17); --amber-b:rgba(233,149,27,.55);
+       --green:#1E9E6A; --green-t:rgba(34,160,107,.15); --green-b:rgba(30,158,106,.5);
+       --blue:#3178B8;  --blue-t:rgba(59,130,196,.15);  --blue-b:rgba(49,120,184,.5);
+       --rose:#D6404A;  --rose-t:rgba(229,72,77,.14);   --rose-b:rgba(214,64,74,.5);
+       --violet:#7A5FC9; --violet-t:rgba(139,111,214,.17); --violet-b:rgba(122,95,201,.5);
+       --slate:#6B7A90; --slate-t:rgba(123,138,160,.15); --slate-b:rgba(107,122,144,.4);
+       --glass:rgba(255,255,255,.52); --glass-edge:rgba(255,255,255,.75); --glass-shadow:0 8px 30px rgba(34,70,96,.10);}
+.stApp {background:
+   radial-gradient(1000px 560px at 6% -8%, #BFE6DF 0%, rgba(191,230,223,0) 62%),
+   radial-gradient(900px 560px at 100% 0%, #CFDDF7 0%, rgba(207,221,247,0) 58%),
+   radial-gradient(1000px 640px at 55% 112%, #E4D6F3 0%, rgba(228,214,243,0) 62%), #EAF2F3 !important; background-attachment:fixed !important;}
+.stApp, .stApp p, .stApp label {color:#1E2A3A;}
+[data-testid="stHeader"] {background:rgba(255,255,255,.45) !important; backdrop-filter:blur(16px) saturate(150%);}
+[data-testid="stSidebar"] {background:rgba(255,255,255,.42) !important; backdrop-filter:blur(18px) saturate(150%); border-right:1px solid var(--glass-edge) !important;}
+[data-testid="stSidebar"] > div:first-child {background:transparent !important;}
+img[data-testid="stSidebarLogo"], img[data-testid="stHeaderLogo"] {height:3.9rem !important; max-width:none !important;}
+[data-testid="stSidebarHeader"] {height:5.2rem !important; padding-top:.6rem !important; align-items:center;}
+.stat, .say, .kcard, .mail, .card, .who, [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"] details, [data-testid="stDataFrame"] {
+   background:var(--glass) !important; backdrop-filter:blur(14px) saturate(150%); -webkit-backdrop-filter:blur(14px) saturate(150%);
+   border:1px solid var(--glass-edge) !important; box-shadow:var(--glass-shadow) !important;}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlockBorderWrapper"] {box-shadow:none !important;}
+.stTextInput input, .stTextArea textarea, .stSelectbox [data-baseweb="select"] > div, .stDateInput input, .stNumberInput input, .stMultiSelect [data-baseweb="select"] > div {
+   background:rgba(255,255,255,.62) !important; border:1px solid rgba(255,255,255,.85) !important; border-radius:12px !important;}
+.stButton > button {background:rgba(255,255,255,.6); border:1px solid rgba(255,255,255,.9); backdrop-filter:blur(8px); color:#1E2A3A;}
+.stButton > button[kind="primary"] {background:linear-gradient(135deg,#2E8C8F,#2A7BA0) !important; border-color:rgba(255,255,255,.4) !important; color:#fff !important; box-shadow:0 6px 16px rgba(42,123,160,.28);}
+.stButton > button[kind="primary"]:hover {background:linear-gradient(135deg,#277B7E,#236A8C) !important; color:#fff !important;}
+.mk, .mk * {display:none;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .mk) {backdrop-filter:blur(14px) saturate(150%); border-radius:16px !important; box-shadow:var(--glass-shadow); border-top-color:var(--glass-edge) !important; border-right-color:var(--glass-edge) !important; border-bottom-color:var(--glass-edge) !important;}
+[data-testid="stElementContainer"]:has(.mk) {display:none;}
+.say {border-left:6px solid var(--blue) !important; background:linear-gradient(0deg,var(--blue-t),var(--blue-t)), var(--glass) !important;}
+.notice {background:var(--green-t) !important; border:1px solid var(--green-b) !important; color:#0B5A3D !important; backdrop-filter:blur(10px); border-radius:12px;}
+/* the five meanings on any bordered card: put an invisible marker inside and the card takes its colour */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .mk-pending), [data-testid="stVerticalBlockBorderWrapper"]:has(.mk-t-need_to_act) {border-left:7px solid var(--amber) !important; background:linear-gradient(0deg,var(--amber-t),var(--amber-t)), var(--glass) !important;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .mk-acknowledged) {border-left:7px solid var(--blue) !important; background:linear-gradient(0deg,var(--blue-t),var(--blue-t)), var(--glass) !important;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .mk-done) {border-left:7px solid var(--green) !important; background:linear-gradient(0deg,var(--green-t),var(--green-t)), var(--glass) !important;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .mk-undo) {border-left:7px solid var(--rose) !important; background:linear-gradient(0deg,var(--rose-t),var(--rose-t)), var(--glass) !important;}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.mk-t-full) {border-left:7px solid var(--violet) !important; background:linear-gradient(0deg,var(--violet-t),var(--violet-t)), var(--glass) !important;}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .mk-withdrawn), [data-testid="stVerticalBlockBorderWrapper"]:has(.mk-t-fyi) {border-left:7px solid var(--slate) !important; background:linear-gradient(0deg,var(--slate-t),var(--slate-t)), var(--glass) !important;}
+/* Streamlit's own message boxes, one colour each */
+[data-testid="stAlert"] {backdrop-filter:blur(12px); border-radius:14px !important; border:1px solid transparent;}
+[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"])    {background:var(--blue-t) !important;   border-color:var(--blue-b) !important;}
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {background:var(--amber-t) !important;  border-color:var(--amber-b) !important;}
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {background:var(--green-t) !important;  border-color:var(--green-b) !important;}
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"])   {background:var(--rose-t) !important;   border-color:var(--rose-b) !important;}
+/* attention lines on Home and board cards by stage */
+.attn {border-radius:14px; padding:12px 16px; margin:6px 0; backdrop-filter:blur(12px); border:1px solid; border-left-width:7px; font-size:1.02rem;}
+.attn-amber {background:var(--amber-t); border-color:var(--amber-b);} .attn-blue {background:var(--blue-t); border-color:var(--blue-b);}
+.attn-green {background:var(--green-t); border-color:var(--green-b);} .attn-rose {background:var(--rose-t); border-color:var(--rose-b);}
+.attn-violet {background:var(--violet-t); border-color:var(--violet-b);}
+.kcard {border-left:7px solid var(--slate) !important;}
+.kc0 {border-left-color:var(--amber) !important; background:linear-gradient(0deg,var(--amber-t),var(--amber-t)), var(--glass) !important;}
+.kc1 {border-left-color:var(--blue) !important; background:linear-gradient(0deg,var(--blue-t),var(--blue-t)), var(--glass) !important;}
+.kc2 {border-left-color:var(--green) !important; background:linear-gradient(0deg,var(--green-t),var(--green-t)), var(--glass) !important;}
+.kc3 {border-left-color:var(--slate) !important;}
+.kc-conf {border-left-color:var(--violet) !important; background:linear-gradient(0deg,var(--violet-t),var(--violet-t)), var(--glass) !important;}
+.badge {border:1px solid rgba(255,255,255,.7);}
+.b-pending {background:var(--amber-t); color:#8A5200;} .b-acknowledged {background:var(--blue-t); color:#1F4F80;} .b-sent {background:var(--green-t); color:#0B5A3D;}
+.b-failed {background:var(--rose-t); color:#8E1F27;} .b-redacted {background:var(--violet-t); color:#4F3B96;} .b-withdrawn, .b-queued {background:var(--slate-t); color:#44526A;} .b-blue {background:var(--blue-t); color:#1F4F80;}
+.who::before {background:radial-gradient(circle at 35% 35%, #7FD0C8, #2A7F8A);}
+p.page-title {color:#14263B;} p.page-sub {color:#4A5B72;}
+.feed {border-left-color:var(--blue-b);}
+.key {display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:.8rem;} .key b {width:100%; color:#4A5B72;}
+.key .k {border-radius:999px; padding:2px 10px; border:1px solid; font-weight:600;}
+.k-amber {background:var(--amber-t); border-color:var(--amber-b); color:#8A5200;} .k-blue {background:var(--blue-t); border-color:var(--blue-b); color:#1F4F80;}
+.k-green {background:var(--green-t); border-color:var(--green-b); color:#0B5A3D;} .k-rose {background:var(--rose-t); border-color:var(--rose-b); color:#8E1F27;}
+.k-violet {background:var(--violet-t); border-color:var(--violet-b); color:#4F3B96;} .k-slate {background:var(--slate-t); border-color:var(--slate-b); color:#44526A;}
 </style>
 """
 
@@ -354,6 +421,7 @@ def task_card(a: dict, eng: Engine, key: str, owner: str):
     if a["redacted"]:
         tags += ' <span class="badge b-redacted">🔒 details withheld</span>'
     with st.container(border=True):
+        st.markdown(f'<span class="mk mk-{"undo" if a["kind"] == "review" and a["status"] != "done" else a["status"]}"></span>', unsafe_allow_html=True)  # the card takes the colour of its status
         st.markdown(f"**{'↩ ' if undo else '📌 '}{esc(a['title'])}** &nbsp;{tags}", unsafe_allow_html=True)
         head, steps = split_body(a["body"])
         st.markdown(head.replace("\n", "  \n"))
@@ -523,6 +591,7 @@ def draft_studio(msgs: dict, key: str, editable: bool) -> dict[str, str]:
             tags = tier_badge(m["tier"]) + (' <span class="badge b-redacted">🔒 redacted for clearance</span>' if m.get("redacted") else "") + \
                 (' <span class="badge b-pending">✏ edited</span>' if m.get("edited") else "")
             with st.container(border=True):
+                st.markdown(f'<span class="mk mk-t-{m["tier"]}"></span>', unsafe_allow_html=True)
                 st.markdown(f"**{esc(role(rid))}** ({esc(rid)}) &nbsp;{tags}", unsafe_allow_html=True)
                 if editable:
                     out[rid] = st.text_area("Message", m["body"], key=f"{key}_{rid}", height=170, label_visibility="collapsed")
