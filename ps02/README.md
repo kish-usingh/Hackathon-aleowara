@@ -184,9 +184,9 @@ Everything else is the Python standard library (`sqlite3`, `csv`, `json`, `argpa
 
 | Member (GitHub user) | Role | Concrete deliverables (files, commits) |
 |---|---|---|
-| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
-| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
-| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
-| `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
+| Shashi Kant Nirala (`Shashiongith`) | Product and presentation lead; core technical (message tiers, approval cycle, reversal) | Message tiers and the filter that removes private fields (`ripple/tiers.py`); draft, edit and confirm cycle and reversal plan (`ripple/system.py`, `ripple/workflow.py`); refund-policy demo map (`docs/analysis/refund-policy-map.md`); first version of the workspace UI and theme; slide deck and PowerPoint (`docs/presentation/`); merged the teammate branch and cleaned the repo. Built with Claude Code assisting (see AI disclosure). Commits: `git log --author="Shashi"`. |
+| Akash Sharma | Heavy technical: owner of the rule engine and its verification (rules R1 to R5, benchmark, tests, ambiguity register) | `TODO-HUMAN` |
+| Dev Krishna Soni | UI owner: reviews, polishes and presents the workspace (pages, navigation, theme, guided tour) | `TODO-HUMAN` |
+| Kishu Singh (`kish-usingh`) | Planning, execution and technical lead (hardening, checks, handover) | Unseen-file loader hardening with fuzz tests, notification-efficiency metric, `submission-check` command, contributions script, confidentiality fix in the Home activity feed, handover checklist (all adopted into `main`); also preflight and demo fallback, a rule-sensitivity command and UI ledger persistence on branch `final-hardening`. Commits: `git log --author="Kishu"`. |
 
 More: `docs/guide/PROJECT_GUIDE.txt` (how it works, how to run, demo script, what to do if the data changes, likely jury questions), `docs/planning/requirements.md`, `docs/planning/build-plan.md`.
