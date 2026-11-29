@@ -22,6 +22,12 @@ x-icon::before{display:block;font-size:56px;line-height:1}
 x-icon[name=Warning]::before{content:"\\26A0"}
 x-icon[name=Users]::before{content:"\\1F465"}
 x-icon[name=Lock]::before{content:"\\1F512"}
+x-icon[name=Chat]::before{content:"\\1F4AC"}
+x-icon[name=Lightbulb]::before{content:"\\1F4A1"}
+x-icon[name=Link]::before{content:"\\1F517"}
+x-icon[name=Verified]::before{content:"\\2705"}
+x-icon[name=CheckCircle]::before{content:"\\2705"}
+x-icon[name=Activity]::before{content:"\\1F4CA"}
 #hud{position:fixed;right:18px;bottom:12px;color:#7C8FAA;font:14px 'Source Sans 3',Arial,sans-serif;z-index:9}
 .nav{position:fixed;top:0;bottom:0;width:12%;z-index:8;cursor:pointer}
 #prev{left:0}#next{right:0}
