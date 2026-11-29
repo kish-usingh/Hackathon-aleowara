@@ -2,7 +2,7 @@
 
 Why: the demo only makes sense if the map is realistic. Too simple and the ripple shows two teams and looks boring; too tangled and nothing makes sense.
 Every link below was checked on paper with one question: "if the refund window changes, does THIS team really have to do something, and does it
-have to wait for THAT team first?". The reasoning is written out in docs/refund-policy-map.md.
+have to wait for THAT team first?". The reasoning is written out in docs/analysis/refund-policy-map.md.
 
 The official rows are copied unchanged. Do not use this file for benchmark scoring.
 """

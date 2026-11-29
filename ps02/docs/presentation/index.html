@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ripple: The Ripple Effect</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>:root{--navy:#0F1B2D;--ink:#14213D;--paper:#F6F4EE;--mist:#E7E3D8;--teal:#0FA697;--tealsoft:#D5F3EE;--tealdeep:#0B3B35;--coral:#E5533D;--coralsoft:#FBE3D6;--coraldeep:#5A1F0B;--gold:#F2B84B;--slate:#4A5568;--fog:#BFCCDB}
+body{font-family:'Source Sans 3',Arial,sans-serif;font-size:32px}
+section{padding:88px 128px;font-family:'Source Sans 3',Arial,sans-serif;counter-increment:page}
+section.dark{background:var(--navy);color:#EEF2F6}
+section.light{background:var(--paper);color:var(--ink)}
+h1,h2,h3,.big,.mid{font-family:'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums}
+h2{text-wrap:balance;font-size:64px;font-weight:700;margin:0 0 36px 0;line-height:1.08}
+.eyebrow{font-size:26px;font-weight:600;color:var(--teal);margin:0 0 14px 0}
+.dark .eyebrow{color:var(--gold)}
+.lead{font-size:34px;line-height:1.35;color:var(--slate);margin:0}
+.dark .lead{color:var(--fog)}
+.row{display:flex;gap:40px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:20px}
+.card{border-radius:28px;padding:36px 40px}
+.card h3{font-size:42px;font-weight:700;margin:0 0 14px 0}
+.card .t{font-size:29px;line-height:1.38;margin:0}
+.bad{background:#2B2434;color:#EEF2F6;box-shadow:inset 0 0 0 2px #7A3F45}
+.bad h3{color:#FF9C8A}
+.good{background:#12343F;color:#EEF2F6;box-shadow:inset 0 0 0 2px #1D6A66}
+.good h3{color:#5FD3C6}
+.plain{background:#1B2B45;color:#EEF2F6}
+.night{background:#1B2B45;color:#EEF2F6}
+.tag{font-size:26px;font-weight:600;padding:8px 22px;border-radius:40px;margin:0}
+.tag-bad{background:var(--coral);color:#FFFFFF}
+.tag-good{background:var(--teal);color:#06302B}
+.tag-gold{background:var(--gold);color:#3B2A05}
+.big{font-family:'Playfair Display',Georgia,serif;font-size:132px;font-weight:700;line-height:1;margin:0}
+.mid{font-family:'Playfair Display',Georgia,serif;font-size:76px;font-weight:700;line-height:1;margin:0}
+.cap{font-size:26px;line-height:1.3;margin:0}
+.foot{position:absolute;left:128px;top:1000px;width:1000px;font-size:24px;color:var(--slate);margin:0}
+.dark .foot{color:var(--fog)}
+.arrowcol{display:flex;align-items:center;justify-content:center;width:90px}
+.step{border-radius:24px;padding:28px 26px;background:#1B2B45;color:#EEF2F6;flex:1}
+.step .n{font-size:26px;font-weight:700;color:var(--teal);margin:0 0 6px 0}
+.step h3{font-size:34px;margin:0 0 10px 0}
+.step .t{font-size:26px;line-height:1.35;margin:0;color:var(--fog)}
+table{font-size:28px;color:#EEF2F6}
+@keyframes rise{from{opacity:0;transform:translate(0px,24px)}to{opacity:1;transform:translate(0px,0px)}}
+.in1{animation:rise 500ms both}
+.in2{animation:rise 500ms 200ms both}
+.in3{animation:rise 500ms 400ms both}
+
+html,body{margin:0;height:100%;background:#05080F;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage section{box-sizing:border-box;width:1920px;height:1080px;position:absolute;left:0;top:0;overflow:hidden;display:none}
+#stage section.on{display:block}
+#stage section aside{display:none}
+#stage ul,#stage ol{margin:0;padding-left:1.1em}
+x-shape,x-icon{display:block}
+x-shape[kind=arrow-right]{clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+x-icon::before{display:block;font-size:56px;line-height:1}
+x-icon[name=Warning]::before{content:"\26A0"}
+x-icon[name=Users]::before{content:"\1F465"}
+x-icon[name=Lock]::before{content:"\1F512"}
+#hud{position:fixed;right:18px;bottom:12px;color:#7C8FAA;font:14px 'Source Sans 3',Arial,sans-serif;z-index:9}
+.nav{position:fixed;top:0;bottom:0;width:12%;z-index:8;cursor:pointer}
+#prev{left:0}#next{right:0}
+</style></head>
+<body><div id="stage"><section id="cover" class="dark" data-transition="fade">
+<svg aria-label="Ripple rings spreading out from a single point" viewBox="0 0 700 700" width="700" height="700" style="position:absolute;left:1100px;top:190px"><circle cx="350" cy="350" r="330" fill="none" stroke="#1F3556" stroke-width="3"/><circle cx="350" cy="350" r="250" fill="none" stroke="#26446D" stroke-width="3"/><circle cx="350" cy="350" r="170" fill="none" stroke="#2F5A8F" stroke-width="3"/><circle cx="350" cy="350" r="90" fill="#0FA697" fill-opacity="0.18" stroke="#0FA697" stroke-width="4"/><circle cx="350" cy="350" r="34" fill="#F2B84B"/><circle cx="470" cy="290" r="16" fill="#0FA697"/><circle cx="250" cy="460" r="16" fill="#0FA697"/><circle cx="520" cy="440" r="14" fill="#5FD3C6"/><circle cx="210" cy="250" r="14" fill="#5FD3C6"/><circle cx="560" cy="200" r="11" fill="#7C8FAA"/><circle cx="130" cy="400" r="11" fill="#7C8FAA"/><circle cx="440" cy="590" r="11" fill="#7C8FAA"/></svg>
+<p class="eyebrow">INNOVEDAM 2026 · PS-02 · THE RIPPLE EFFECT</p>
+<h1 style="font-size:150px;font-weight:700;margin:0 0 56px 0;line-height:1">Ripple</h1>
+<p class="lead" style="width:960px;font-size:42px">When a decision changes, tell only the people it touches, and give each of them the message that fits their part.</p>
+<div class="row" style="flex-direction:column;align-items:flex-start;margin-top:70px;gap:24px">
+<p class="tag tag-gold">Problem statement: PS-02</p>
+<p class="tag" style="background:#1B2B45;color:#EEF2F6">Team: Team aleowara</p>
+<p class="tag" style="background:#1B2B45;color:#EEF2F6">College: Vedam School of Technology</p>
+</div>
+<aside>Open with the one line: a decision should reach exactly the people it affects, with the right amount of detail for each. Fill the team and college placeholders before presenting.</aside>
+</section>
+<section id="problem" class="dark" data-transition="fade">
+<p class="eyebrow">THE PROBLEM</p>
+<h2>One decision. Nobody knows who it hits.</h2>
+<p class="lead" style="width:1500px">A manager changes the refund window. Support, Legal, the website and Finance all have work that depends on it. Today the news travels by chat and memory.</p>
+<div class="row" style="margin-top:56px">
+<div class="card bad in1" style="flex:1"><x-icon name="Warning" style="color:#E5533D;width:64px;height:64px"></x-icon><h3 style="margin-top:18px">Missed people</h3><p class="t">A team that depends on the changed work hears late, or never. The mistake shows up in front of a customer.</p></div>
+<div class="card bad in2" style="flex:1"><x-icon name="Users" style="color:#E5533D;width:64px;height:64px"></x-icon><h3 style="margin-top:18px">Noise for everyone</h3><p class="t">The safe fix is to tell the whole company. Most people get a message that has nothing to do with them.</p></div>
+<div class="card bad in3" style="flex:1"><x-icon name="Lock" style="color:#E5533D;width:64px;height:64px"></x-icon><h3 style="margin-top:18px">Secrets spread</h3><p class="t">One message goes to all, so the money reason and the numbers reach people who should never see them.</p></div>
+</div>
+<p class="foot">Challenge Book PS-02: find who is affected, tell only them, show each person only what they may see, track action, and unwind it on reversal.</p>
+<aside>Three failures, in order: people missed, people spammed, secrets leaked. The next slide shows the same decision before and after.</aside>
+</section>
+<section id="ba" class="dark" data-transition="fade">
+<p class="eyebrow">BEFORE AND AFTER · SAME DECISION</p>
+<h2>“Reduce the refund window to 14 days.”</h2>
+<div class="row" style="gap:48px">
+<div class="card bad" style="width:808px;padding:30px 36px">
+<div class="row" style="align-items:center;gap:20px;margin-bottom:6px"><p class="tag tag-bad">BEFORE</p><p class="cap">Broadcast to everyone</p></div>
+<div class="row" style="align-items:center;gap:36px">
+<svg aria-label="All thirty people marked as notified" viewBox="0 0 480 400" width="400" height="333"><g fill="#E5533D"><circle cx="40" cy="40" r="26"/><circle cx="120" cy="40" r="26"/><circle cx="200" cy="40" r="26"/><circle cx="280" cy="40" r="26"/><circle cx="360" cy="40" r="26"/><circle cx="440" cy="40" r="26"/><circle cx="40" cy="120" r="26"/><circle cx="120" cy="120" r="26"/><circle cx="200" cy="120" r="26"/><circle cx="280" cy="120" r="26"/><circle cx="360" cy="120" r="26"/><circle cx="440" cy="120" r="26"/><circle cx="40" cy="200" r="26"/><circle cx="120" cy="200" r="26"/><circle cx="200" cy="200" r="26"/><circle cx="280" cy="200" r="26"/><circle cx="360" cy="200" r="26"/><circle cx="440" cy="200" r="26"/><circle cx="40" cy="280" r="26"/><circle cx="120" cy="280" r="26"/><circle cx="200" cy="280" r="26"/><circle cx="280" cy="280" r="26"/><circle cx="360" cy="280" r="26"/><circle cx="440" cy="280" r="26"/><circle cx="40" cy="360" r="26"/><circle cx="120" cy="360" r="26"/><circle cx="200" cy="360" r="26"/><circle cx="280" cy="360" r="26"/><circle cx="360" cy="360" r="26"/><circle cx="440" cy="360" r="26"/></g></svg>
+<div class="col" style="gap:10px"><p class="mid">30</p><p class="cap">of 30 people get the same message</p></div>
+</div>
+<p class="t" style="font-size:27px;line-height:1.4;margin:18px 0 0 0">Most of them have nothing to do. The reason and the numbers go to all of them.</p>
+</div>
+<div class="card good" style="width:808px;padding:30px 36px">
+<div class="row" style="align-items:center;gap:20px;margin-bottom:6px"><p class="tag tag-good">AFTER · RIPPLE</p><p class="cap">Only who depends on it</p></div>
+<div class="row" style="align-items:center;gap:36px">
+<svg aria-label="Twelve of thirty people highlighted as notified, eighteen left alone" viewBox="0 0 480 400" width="400" height="333"><g fill="#34496B"><circle cx="40" cy="40" r="26"/><circle cx="120" cy="40" r="26"/><circle cx="200" cy="40" r="26"/><circle cx="280" cy="40" r="26"/><circle cx="360" cy="40" r="26"/><circle cx="440" cy="40" r="26"/><circle cx="40" cy="120" r="26"/><circle cx="120" cy="120" r="26"/><circle cx="200" cy="120" r="26"/><circle cx="280" cy="120" r="26"/><circle cx="360" cy="120" r="26"/><circle cx="440" cy="120" r="26"/><circle cx="40" cy="200" r="26"/><circle cx="120" cy="200" r="26"/><circle cx="200" cy="200" r="26"/><circle cx="280" cy="200" r="26"/><circle cx="360" cy="200" r="26"/><circle cx="440" cy="200" r="26"/><circle cx="40" cy="280" r="26"/><circle cx="120" cy="280" r="26"/><circle cx="200" cy="280" r="26"/><circle cx="280" cy="280" r="26"/><circle cx="360" cy="280" r="26"/><circle cx="440" cy="280" r="26"/><circle cx="40" cy="360" r="26"/><circle cx="120" cy="360" r="26"/><circle cx="200" cy="360" r="26"/><circle cx="280" cy="360" r="26"/><circle cx="360" cy="360" r="26"/><circle cx="440" cy="360" r="26"/></g><g fill="#0FA697"><circle cx="120" cy="40" r="26"/><circle cx="360" cy="40" r="26"/><circle cx="40" cy="120" r="26"/><circle cx="200" cy="120" r="26"/><circle cx="440" cy="120" r="26"/><circle cx="120" cy="200" r="26"/><circle cx="360" cy="200" r="26"/><circle cx="120" cy="280" r="26"/><circle cx="280" cy="280" r="26"/><circle cx="40" cy="360" r="26"/><circle cx="200" cy="360" r="26"/><circle cx="440" cy="360" r="26"/></g></svg>
+<div class="col" style="gap:10px"><p class="mid">12</p><p class="cap">of 30 are told, 18 are left alone</p></div>
+</div>
+<p class="t" style="font-size:27px;line-height:1.4;margin:18px 0 0 0">Each one gets a message sized to their part. The reason goes only to those who need it.</p>
+</div>
+</div>
+<p class="foot">Real run on our refund-policy demo map: 9 teams, 13 work items, 13 justified links. Demo data, not the scored set.</p>
+<aside>This is the picture to remember. Same decision, same company of 30 people. Before: everyone is pinged. After: 12 people who really depend on the refund policy are told, and each gets a different message. The map is hand-built for the demo and is not used for scoring.</aside>
+</section>
+<section id="solution" class="dark" data-transition="fade">
+<p class="eyebrow">PROPOSED SOLUTION</p>
+<h2>From one sentence to the right people</h2>
+<p class="lead" style="width:1500px">Ripple is a small CRM for decisions. A decision moves through a pipeline, and everyone sees only their own work.</p>
+<div class="row" style="margin-top:56px;gap:20px">
+<div class="step in1"><p class="n">1</p><h3>Type it</h3><p class="t">Plain English: “Reduce refund window to 14 days.”</p></div>
+<div class="step in1"><p class="n">2</p><h3>Understand</h3><p class="t">Finds the type, topic and the work item it starts from.</p></div>
+<div class="step in2"><p class="n">3</p><h3>Trace</h3><p class="t">Follows dependencies to every affected item and its owner.</p></div>
+<div class="step in2"><p class="n">4</p><h3>Approve</h3><p class="t">A manager reviews who gets what, then sends.</p></div>
+<div class="step in3"><p class="n">5</p><h3>Track and undo</h3><p class="t">Who acted, who did not, and a reversal that makes sense.</p></div>
+</div>
+<div class="row" style="margin-top:44px;gap:24px">
+<p class="tag tag-good">Only affected people are told</p>
+<p class="tag tag-gold">Each gets their own message</p>
+<p class="tag" style="background:#26446D;color:#EEF2F6">Confidential stays confidential</p>
+</div>
+<aside>Walk the five steps left to right. The UNIQUE selling point is steps 3 and 4 together: exact targeting plus a different message per person.</aside>
+</section>
+<section id="rings" class="dark" data-transition="fade">
+<svg aria-label="Concentric rings: the decision at the centre, direct dependents, indirect dependents, distant teams" viewBox="0 0 820 820" width="820" height="820" style="position:absolute;left:960px;top:130px"><circle cx="410" cy="410" r="390" fill="#14243D" stroke="#2A4468" stroke-width="3"/><circle cx="410" cy="410" r="290" fill="#183052" stroke="#2F5A8F" stroke-width="3"/><circle cx="410" cy="410" r="190" fill="#1C3A63" stroke="#3B77B8" stroke-width="3"/><circle cx="410" cy="410" r="90" fill="#0FA697" fill-opacity="0.35" stroke="#0FA697" stroke-width="4"/><circle cx="410" cy="410" r="30" fill="#FFFFFF"/><circle cx="540" cy="350" r="22" fill="#5FD3C6"/><circle cx="290" cy="480" r="22" fill="#5FD3C6"/><circle cx="430" cy="560" r="22" fill="#5FD3C6"/><circle cx="600" cy="250" r="18" fill="#5FD3C6"/><circle cx="250" cy="280" r="18" fill="#5FD3C6"/><circle cx="640" cy="560" r="18" fill="#5FD3C6"/><circle cx="170" cy="560" r="18" fill="#5FD3C6"/><circle cx="700" cy="400" r="16" fill="#F2B84B"/><circle cx="130" cy="330" r="16" fill="#F2B84B"/><circle cx="420" cy="90" r="16" fill="#F2B84B"/><circle cx="390" cy="740" r="16" fill="#F2B84B"/><circle cx="120" cy="720" r="12" fill="#556A8A"/><circle cx="720" cy="120" r="12" fill="#556A8A"/><circle cx="740" cy="700" r="12" fill="#556A8A"/><circle cx="90" cy="130" r="12" fill="#556A8A"/></svg>
+<p class="eyebrow">THE RIPPLE</p>
+<h2 style="width:860px">The farther from the decision, the less you need to read</h2>
+<div class="col" style="width:820px;gap:22px;margin-top:20px">
+<div class="row" style="align-items:center;gap:22px"><p class="tag" style="width:270px;flex:none;white-space:nowrap;text-align:center;background:#FFFFFF;color:#0F1B2D">Centre</p><p class="cap" style="font-size:30px">The decision’s own work and its owner</p></div>
+<div class="row" style="align-items:center;gap:22px"><p class="tag tag-good" style="width:270px;flex:none;white-space:nowrap;text-align:center">Rings 1 and 2</p><p class="cap" style="font-size:30px">Teams that must change something: Legal, Engineering, Support, the website. They get the steps.</p></div>
+<div class="row" style="align-items:center;gap:22px"><p class="tag tag-gold" style="width:270px;flex:none;white-space:nowrap;text-align:center">Ring 3 and beyond</p><p class="cap" style="font-size:30px">Distant teams like Marketing and Sales. They get one line, no task.</p></div>
+</div>
+<p class="foot" style="width:860px">Rule R2 walks prerequisite to dependent, transitively. Rule R3 tells only the owners of open work.</p>
+<aside>Each dot is a person. White is the decision itself, teal people must act, gold people get one line, grey people are left alone. Distance from the decision decides how much detail a person gets.</aside>
+</section>
+<section id="tiers" class="dark" data-transition="fade">
+<p class="eyebrow">EVERY PERSON GETS A DIFFERENT MESSAGE</p>
+<h2>Same decision, three levels of detail</h2>
+<div class="row" style="gap:36px">
+<div class="card bad" style="width:400px;padding:30px 30px">
+<p class="tag tag-bad" style="margin-bottom:18px">BEFORE</p>
+<h3 style="font-size:36px">One message for all</h3>
+<p class="t" style="font-size:26px">“Refund window cut to 14 days to save money and reduce abuse. Everyone please note.”</p>
+<p class="cap" style="margin-top:20px;font-weight:600">The reason reaches everyone. Nobody is told what to do.</p>
+</div>
+<div class="card plain" style="width:380px;padding:30px 30px;border:4px solid #0FA697">
+<p class="tag tag-good" style="margin-bottom:18px">FULL CONTEXT</p>
+<h3 style="font-size:36px">Head of Finance</h3>
+<p class="t" style="font-size:26px"><b>What:</b> Refund window is now 14 days.<br><b>Starts:</b> 1 December.<br><b>Why:</b> [private reason and numbers]<br><b>Your task:</b> 1. Update the provision.</p>
+</div>
+<div class="card plain" style="width:380px;padding:30px 30px;border:4px solid #F2B84B">
+<p class="tag tag-gold" style="margin-bottom:18px">NEED TO ACT</p>
+<h3 style="font-size:36px">Support, website</h3>
+<p class="t" style="font-size:26px"><b>What:</b> Refund window is now 14 days.<br><b>Starts:</b> 1 December.<br><b>Your task:</b> 1. Update the help articles. 2. Update the macros.</p>
+</div>
+<div class="card plain" style="width:380px;padding:30px 30px;border:4px solid #BFCCDB">
+<p class="tag" style="margin-bottom:18px;background:#BFCCDB;color:#14213D">FYI ONLY</p>
+<h3 style="font-size:36px">Marketing</h3>
+<p class="t" style="font-size:26px">Refund window is now 14 days from 1 December.</p>
+<p class="cap" style="margin-top:20px;color:#BFCCDB">One line. No task.</p>
+</div>
+</div>
+<p class="foot">The reason and the typed decision are removed before the message is written, so the writer never sees them for Tier 2 and 3. Confidential rules still win.</p>
+<aside>Left is how most companies do it: one broadcast. Right is Ripple. The key design point: a function removes the private fields first, and the message writer only receives the safe data, so a lower tier cannot leak the reason even by mistake. Reason text in the slide is a placeholder.</aside>
+</section>
+<section id="cycle" class="dark" data-transition="fade">
+<p class="eyebrow">DRAFT, EDIT, APPROVE</p>
+<h2>Nothing is sent until the final text is agreed</h2>
+<div class="night card" style="padding:28px 34px;margin-bottom:28px">
+<div class="row" style="align-items:center;gap:20px;margin-bottom:18px"><p class="tag tag-good">Manager does not edit</p><p class="cap" style="color:#BFCCDB">Approved as written, sent at once</p></div>
+<div class="row" style="align-items:center;gap:14px">
+<div class="step" style="align-self:stretch;padding:20px 22px;background:#26446D"><p class="n">1</p><h3 style="font-size:30px;margin:0">Decision maker drafts</h3></div>
+<x-shape kind="arrow-right" style="background:#0FA697;width:64px;height:40px"></x-shape>
+<div class="step" style="align-self:stretch;padding:20px 22px;background:#26446D"><p class="n">2</p><h3 style="font-size:30px;margin:0">Manager approves</h3></div>
+<x-shape kind="arrow-right" style="background:#0FA697;width:64px;height:40px"></x-shape>
+<div class="step" style="align-self:stretch;padding:20px 22px;background:#12343F;box-shadow:inset 0 0 0 3px #0FA697"><p class="n">3</p><h3 style="font-size:30px;margin:0;color:#5FD3C6">Sent to employees</h3></div>
+</div>
+</div>
+<div class="night card" style="padding:28px 34px">
+<div class="row" style="align-items:center;gap:20px;margin-bottom:18px"><p class="tag tag-gold">Manager edits</p><p class="cap" style="color:#BFCCDB">The decision maker sees the final text first</p></div>
+<div class="row" style="align-items:center;gap:14px">
+<div class="step" style="align-self:stretch;padding:20px 22px;background:#26446D"><p class="n">1</p><h3 style="font-size:30px;margin:0">Drafts</h3></div>
+<x-shape kind="arrow-right" style="background:#F2B84B;width:50px;height:40px"></x-shape>
+<div class="step" style="align-self:stretch;padding:20px 22px;background:#3A3326"><p class="n" style="color:#F2B84B">2</p><h3 style="font-size:30px;margin:0;color:#F2B84B">Manager edits</h3></div>
+<x-shape kind="arrow-right" style="background:#F2B84B;width:50px;height:40px"></x-shape>
+<div class="step" style="align-self:stretch;padding:20px 22px;background:#26446D"><p class="n">3</p><h3 style="font-size:30px;margin:0">Maker confirms final text</h3></div>
+<x-shape kind="arrow-right" style="background:#F2B84B;width:50px;height:40px"></x-shape>
+<div class="step" style="align-self:stretch;padding:20px 22px;background:#26446D"><p class="n">4</p><h3 style="font-size:30px;margin:0">Manager sends</h3></div>
+</div>
+</div>
+<p class="foot">Four-eyes rule: you cannot approve your own decision. Every step is logged.</p>
+<aside>Top lane is the fast path. Bottom lane: when the manager edits, the decision maker receives a message saying exactly what changed and that this is the final text, confirms it, and only then does the manager send. Nothing reaches employees before that.</aside>
+</section>
+<section id="reversal" class="dark" data-transition="fade">
+<p class="eyebrow">REVERSAL THAT MAKES SENSE</p>
+<h2>Undo depends on each person’s task</h2>
+<div class="row" style="gap:36px">
+<div class="card bad" style="width:520px;padding:32px 34px">
+<p class="tag tag-bad" style="margin-bottom:18px">BEFORE</p>
+<h3 style="font-size:38px">“Please ignore the last email”</h3>
+<p class="t">The same line goes to everyone. A person who already finished does not know to undo anything. A person who never got the original is confused.</p>
+</div>
+<div class="col" style="width:1108px;gap:16px">
+<p class="tag tag-good" style="align-self:flex-start">AFTER · A LOG PER PERSON DECIDES</p>
+<div class="card plain row" style="padding:20px 28px;align-items:center;gap:24px"><p class="tag" style="background:#F2B84B;color:#3B2A05;width:290px;text-align:center">Not started</p><x-shape kind="arrow-right" style="background:#F2B84B;width:56px;height:34px"></x-shape><p class="t" style="font-size:28px">Task cancelled, short stop notice</p></div>
+<div class="card plain row" style="padding:20px 28px;align-items:center;gap:24px"><p class="tag" style="background:#E5533D;color:#FFFFFF;width:290px;text-align:center">Already done</p><x-shape kind="arrow-right" style="background:#F2B84B;width:56px;height:34px"></x-shape><p class="t" style="font-size:28px">A new UNDO task to put it back</p></div>
+<div class="card plain row" style="padding:20px 28px;align-items:center;gap:24px"><p class="tag" style="background:#BFCCDB;color:#14213D;width:290px;text-align:center">FYI only</p><x-shape kind="arrow-right" style="background:#F2B84B;width:56px;height:34px"></x-shape><p class="t" style="font-size:28px">One line, no task</p></div>
+<div class="card plain row" style="padding:20px 28px;align-items:center;gap:24px"><p class="tag" style="background:#34496B;color:#EEF2F6;width:290px;text-align:center">Never received</p><x-shape kind="arrow-right" style="background:#F2B84B;width:56px;height:34px"></x-shape><p class="t" style="font-size:28px">Nothing. They are never contacted</p></div>
+</div>
+</div>
+<p class="foot">Before the manager approves a reversal, a table shows each person’s state and what will happen. A test checks that the table matches what really happens.</p>
+<aside>This is the hardest part and the one most teams skip. The reversal log records whether each person received the original and where their task is. Not started: cancel and send a short notice. Done: create an undo task. Never received: do nothing at all.</aside>
+</section>
+<section id="tech" class="dark" data-transition="fade">
+<p class="eyebrow">TECHNICAL APPROACH</p>
+<h2>A rule engine you can check, with a workflow around it</h2>
+<div class="row" style="align-items:center;gap:16px">
+<div class="step" style="padding:24px 22px"><p class="n">IN</p><h3 style="font-size:30px">Two ways in</h3><p class="t" style="font-size:25px">Already-decided decisions from a file, or a sentence typed in the app</p></div>
+<x-shape kind="arrow-right" style="background:#F2B84B;width:54px;height:36px"></x-shape>
+<div class="step" style="padding:24px 22px;border:4px solid #0FA697"><p class="n">ENGINE</p><h3 style="font-size:30px">Rules R1 to R5</h3><p class="t" style="font-size:25px">Drafts do nothing. Follow dependencies. Notify owners of open work. Redact. Reverse.</p></div>
+<x-shape kind="arrow-right" style="background:#F2B84B;width:54px;height:36px"></x-shape>
+<div class="step" style="padding:24px 22px"><p class="n">MESSAGES</p><h3 style="font-size:30px">Tiers + clearance</h3><p class="t" style="font-size:25px">Private fields removed first, then one message per person</p></div>
+<x-shape kind="arrow-right" style="background:#F2B84B;width:54px;height:36px"></x-shape>
+<div class="step" style="padding:24px 22px"><p class="n">OUT</p><h3 style="font-size:30px">Ledger + email</h3><p class="t" style="font-size:25px">SQLite audit trail, simulated email, CSV and JSON exports</p></div>
+</div>
+<div class="row" style="margin-top:40px;gap:28px">
+<div class="card good" style="flex:1;padding:28px 32px"><h3 style="font-size:34px">Two paths, on purpose</h3><p class="t" style="font-size:26px">Scored decisions go straight to the engine. New decisions go through approval and email. Both call the same function, and a test proves identical results.</p></div>
+<div class="card plain" style="flex:1;padding:28px 32px"><h3 style="font-size:34px">Stack</h3><div class="row" style="gap:12px;flex-wrap:wrap"><p class="tag tag-gold">Python</p><p class="tag tag-gold">SQLite</p><p class="tag tag-gold">Streamlit</p><p class="tag tag-gold">pandas</p><p class="tag tag-gold">openpyxl</p></div><p class="t" style="font-size:26px;margin-top:16px">No AI model needed to run. An optional language hook is off by default.</p></div>
+</div>
+<aside>The engine is deterministic and rule-based, which is what makes it checkable. Approval, email and the message tiers sit around it and cannot change who is told in the scored path.</aside>
+</section>
+<section id="feasible" class="dark" data-transition="fade">
+<p class="eyebrow">FEASIBILITY AND VIABILITY</p>
+<h2>It runs today, and every claim has a test</h2>
+<div class="row" style="gap:28px">
+<div class="card night" style="flex:1"><p class="big" style="color:#5FD3C6">60/60</p><p class="cap" style="margin-top:14px;color:#BFCCDB">practice decisions match our independent rule checker (F1 1.0)</p></div>
+<div class="card night" style="flex:1"><p class="big" style="color:#F2B84B">298</p><p class="cap" style="margin-top:14px;color:#BFCCDB">automated tests pass, including the unseen-file and privacy checks</p></div>
+<div class="card night" style="flex:1"><p class="big" style="color:#5FD3C6">4 ms</p><p class="cap" style="margin-top:14px;color:#BFCCDB">to process all 60 decisions. 5,000 work items in 7 ms</p></div>
+</div>
+<div class="row" style="margin-top:36px;gap:28px">
+<div class="card night" style="flex:1.2;padding:30px 36px"><h3 style="font-size:36px;color:#F2B84B">Honest limits</h3><p class="t" style="font-size:27px;color:#BFCCDB">The official answer key is secret. Our checker shares our reading of the rules, so it proves consistency, not correctness.</p></div>
+<div class="card night" style="flex:1;padding:30px 36px"><h3 style="font-size:36px;color:#5FD3C6">How we handle that</h3><p class="t" style="font-size:27px;color:#BFCCDB">Seven unclear rule cases are written down, measured, and isolated in one function each.</p></div>
+</div>
+<p class="foot">Email is simulated (no real mail). A check can score any unseen decisions file before running it.</p>
+<aside>Be upfront: the 60/60 is against our own oracle, not the jury key. Say the ambiguity register exists so any organizer answer changes one function, not the system.</aside>
+</section>
+<section id="impact" class="dark" data-transition="fade">
+<p class="eyebrow">IMPACT AND BENEFITS</p>
+<h2>Far fewer messages, each one useful</h2>
+<div class="row" style="gap:44px">
+<div class="card plain" style="width:900px;padding:34px 40px">
+<p class="cap" style="font-weight:600;margin-bottom:22px">People told per decision, out of 30 (60 practice decisions)</p>
+<div class="row" style="align-items:center;gap:18px;margin-bottom:18px"><p class="cap" style="width:150px">Before</p><div style="width:660px;height:56px;background:#E5533D;border-radius:12px"></div></div>
+<p class="cap" style="margin:-6px 0 22px 168px;color:#FF9C8A">30 people (broadcast)</p>
+<div class="row" style="align-items:center;gap:18px;margin-bottom:18px"><p class="cap" style="width:150px">After</p><div style="width:81px;height:56px;background:#0FA697;border-radius:12px"></div></div>
+<p class="cap" style="margin:-6px 0 0 168px;color:#5FD3C6">3.68 on average, 87.7% fewer. At most 8.</p>
+</div>
+<div class="col" style="width:720px;gap:18px">
+<div class="card good" style="padding:22px 30px"><h3 style="font-size:34px;margin:0 0 6px 0">Less noise</h3><p class="t" style="font-size:26px">People who are not affected are left alone.</p></div>
+<div class="card good" style="padding:22px 30px"><h3 style="font-size:34px;margin:0 0 6px 0">Safer secrets</h3><p class="t" style="font-size:26px">The reason reaches only those cleared for it.</p></div>
+<div class="card good" style="padding:22px 30px"><h3 style="font-size:34px;margin:0 0 6px 0">Clear accountability</h3><p class="t" style="font-size:26px">Who got what, who acted, and who approved it.</p></div>
+</div>
+</div>
+<p class="foot">Measured on the 60 practice decisions of the official workbook (drafts included, which notify nobody). Active decisions only: 4.09 of 30 on average.</p>
+<aside>The bar for After is drawn to scale against Before: 3.68 of 30 is about 12 percent of the length. The numbers come from our evaluation report, generated by the code.</aside>
+</section>
+<section id="refs" class="dark" data-transition="fade">
+<p class="eyebrow">RESEARCH, REFERENCES AND TEAM</p>
+<h2>Built from the challenge book, and open about the gaps</h2>
+<div class="row" style="gap:36px">
+<div class="card night" style="flex:1.1"><h3 style="color:#F2B84B">References</h3>
+<ul style="font-size:28px;line-height:1.5;color:#EEF2F6;margin:0"><li>INNOVEDAM 2026 Challenge Book, PS-02 (pp. 6 to 8, 15 to 17)</li><li>PS02 Ripple Effect workbook: 30 people, 120 work items, 132 links, 60 decisions, 5 rules</li><li>Our ambiguity register: 7 unclear rule cases, each measured</li></ul></div>
+<div class="card night" style="flex:1"><h3 style="color:#5FD3C6">AI disclosure</h3>
+<ul style="font-size:28px;line-height:1.5;color:#EEF2F6;margin:0"><li>Claude Code helped build the code, tests and documents</li><li>No AI model runs inside the product</li></ul></div>
+</div>
+<div class="card night" style="margin-top:32px;padding:30px 40px"><h3 style="color:#F2B84B;font-size:36px">Team</h3>
+<div class="row" style="gap:20px;margin-top:6px"><p class="tag" style="flex:1;text-align:center;background:#26446D;color:#EEF2F6">Shashi Kant Nirala</p><p class="tag" style="flex:1;text-align:center;background:#26446D;color:#EEF2F6">Akash Sharma</p><p class="tag" style="flex:1;text-align:center;background:#26446D;color:#EEF2F6">Kishu Singh</p><p class="tag" style="flex:1;text-align:center;background:#26446D;color:#EEF2F6">Dev Krishna Soni</p></div></div>
+<aside></aside>
+</section>
+</div>
+<div class="nav" id="prev"></div><div class="nav" id="next"></div><div id="hud"></div>
+<script>
+const S=[...document.querySelectorAll('#stage section')],st=document.getElementById('stage'),hud=document.getElementById('hud');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`scale(${k})`;st.style.left=(innerWidth-1920*k)/2+'px';st.style.top=(innerHeight-1080*k)/2+'px'}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.classList.remove('on');if(j===i){void s.offsetWidth;s.classList.add('on')}});hud.textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key))show(i+1);if(['ArrowLeft','PageUp','Backspace'].includes(e.key))show(i-1);if(e.key==='Home')show(0);if(e.key==='End')show(S.length-1)});
+document.getElementById('next').onclick=()=>show(i+1);document.getElementById('prev').onclick=()=>show(i-1);
+fit();show(i);
+</script></body></html>

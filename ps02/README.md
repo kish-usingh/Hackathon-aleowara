@@ -19,7 +19,7 @@ streamlit run app.py                                    # http://localhost:8501
 ```
 
 First time in the app: **Home → Load the refund demo data → Quick switch: Boss → New decision**, type *"Reduce refund window to 14 days."* and follow it through.
-Or press **Guided tour**. The full script for an 8-minute demo is in `PROJECT_GUIDE.txt` section 8.
+Or press **Guided tour**. The full script for an 8-minute demo is in `docs/guide/PROJECT_GUIDE.txt` section 8.
 The app opens straight into the workspace in a labelled **solo demo mode**: one person plays every role, switched with the sidebar buttons ("Boss", "Approver", "Support", "Finance").
 
 **Real per-person logins are optional** (for a multi-device demo). Turn them on with an environment variable:
@@ -40,9 +40,24 @@ python -m ripple preflight YOUR_FILE.csv        # exit 0 safe, 1 needs attention
 
 The same check runs automatically on the **Intake** file tab, before the Run button.
 
-**Before you submit**, run `python -m ripple submission-check`. It checks the Challenge Book p.16 deliverables, leftover `TODO-HUMAN` placeholders, the tests, the benchmark, secrets and git hygiene.
-`python scripts/contributions.py` prints each author's commits to help fill the contribution table. `DEMO_FALLBACK.md` is the plan if the live demo fails; `../SUBMISSION_CHECKLIST.md` is the final checklist.
+**Before you submit**, run `python -m ripple submission-check`. It checks the Challenge Book p.16 deliverables, leftover unfilled placeholders, the tests, the benchmark, secrets and git hygiene.
+`python scripts/contributions.py` prints each author's commits to help fill the contribution table. `docs/guide/DEMO_FALLBACK.md` is the plan if the live demo fails; `docs/guide/SUBMISSION_CHECKLIST.md` is the final checklist.
 Each decision also shows its **notification efficiency**: how many fewer people were told than a company-wide broadcast.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `app.py`, `ui_common.py`, `views/` | The workspace UI (Streamlit): one file per page |
+| `ripple/` | The engine: rules R1 to R5, message tiers, approval workflow, ledger, email, checks |
+| `data/` | The released workbook (unchanged) and two demo variants |
+| `tests/` | pytest suites, plus a jury-style sample decisions file |
+| `results/` | Generated evidence: test output, benchmark, evaluation report, screenshots (written by `run_tests.sh`) |
+| `scripts/` | Data builders and analysis helpers |
+| `docs/guide/` | Project guide, demo fallback plan, submission checklist |
+| `docs/planning/` | Requirements, build plan, design decision |
+| `docs/analysis/` | Ambiguity register, traceability to the Challenge Book, refund-policy map |
+| `docs/presentation/` | The slide deck: open `index.html` in a browser |
 
 ## Scope
 
@@ -52,7 +67,7 @@ Plus the "advanced" items: context-aware reasoning (plain-English understanding)
 
 **Out of scope** (track boundary, p.7): software outage prediction and historical knowledge search. No real email, no real login, no real employee data.
 
-Requirement-by-requirement proof: **`docs/ps02-traceability.md`**.
+Requirement-by-requirement proof: **`docs/analysis/traceability.md`**.
 
 ## How it works
 
@@ -81,7 +96,7 @@ Both paths call the same `Engine.submit`, and a test proves they return identica
 *Need to act* (what changed, start date, steps) or *FYI only* (one line). The private fields are filtered out before any message is written (`ripple/tiers.py`). The decision maker edits any message,
 the manager approves them as written (sent at once) or edits them, which sends the final text back to the decision maker to confirm before anything goes out. On a reversal a table shows, per person,
 whether they received the original and what will happen: not started or only seen gets a short stop notice, finished gets a new UNDO task, never received gets nothing.
-A hand-designed demo map for this is in `data/PS02_refund_policy_demo.xlsx` (explained in `docs/refund-policy-map.md`; for demos only, never for scoring).
+A hand-designed demo map for this is in `data/PS02_refund_policy_demo.xlsx` (explained in `docs/analysis/refund-policy-map.md`; for demos only, never for scoring).
 
 ### The rules (workbook `Rules` sheet) and where they live
 
@@ -117,7 +132,7 @@ A hand-designed demo map for this is in `data/PS02_refund_policy_demo.xlsx` (exp
 
 Timestamps follow the workbook convention (ISO local time, IST, +05:30).
 
-## Assumptions (full list: `requirement.md` section 6; every ambiguous rule, its measured impact and the questions for the organizers: [`docs/ambiguity-register.md`](docs/ambiguity-register.md))
+## Assumptions (full list: `docs/planning/requirements.md` section 6; every ambiguous rule, its measured impact and the questions for the organizers: [`docs/analysis/ambiguity-register.md`](docs/analysis/ambiguity-register.md))
 
 1. A draft or non-approved decision produces empty work-item and recipient sets.
 2. A reversal returns the referenced decision's work items and recipients (R5 "same affected scope"); it creates no new impact.
@@ -174,4 +189,4 @@ Everything else is the Python standard library (`sqlite3`, `csv`, `json`, `argpa
 | `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
 | `TODO-HUMAN` | `TODO-HUMAN` | `TODO-HUMAN` |
 
-More: `PROJECT_GUIDE.txt` (how it works, how to run, demo script, what to do if the data changes, likely jury questions), `requirement.md`, `build-plan.md`.
+More: `docs/guide/PROJECT_GUIDE.txt` (how it works, how to run, demo script, what to do if the data changes, likely jury questions), `docs/planning/requirements.md`, `docs/planning/build-plan.md`.

@@ -41,7 +41,7 @@ def test_practice_file_is_safe_and_reproduces_the_registers_numbers(ds):
     assert pf.order_mode == "file order" and pf.processing_order[:3] == ["B001", "B002", "B003"]
     assert pf.exports["ok"] and pf.exports["rows"] == 60
     n = {a["id"]: a["affects"] for a in pf.assumptions}
-    assert n == {"A": 23, "B": 52, "E": 0, "I": 6, "F": 0, "J": 21}  # the same figures as docs/ambiguity-register.md
+    assert n == {"A": 23, "B": 52, "E": 0, "I": 6, "F": 0, "J": 21}  # the same figures as docs/analysis/ambiguity-register.md
     assert {r["outcome"] for r in pf.reversal_rows} == {"reversal_applied"}
     assert all(r["target_situation"].startswith("target appeared earlier") for r in pf.reversal_rows)
 
@@ -231,7 +231,7 @@ def test_an_export_failure_is_an_error(monkeypatch, ds):
 
 # ---------------------------------------------------------------- the readings we run with
 def test_every_reading_in_force_is_listed_in_the_ambiguity_register():
-    register = (Path(__file__).resolve().parent.parent / "docs" / "ambiguity-register.md").read_text(encoding="utf-8")
+    register = (Path(__file__).resolve().parent.parent / "docs" / "analysis" / "ambiguity-register.md").read_text(encoding="utf-8")
     ids_in_register = set(re.findall(r"^\| ([A-Z]) \|", register, flags=re.M))
     assert {i for i, _ in ASSUMPTIONS} <= ids_in_register
     assert [a["id"] for a in assumptions_in_force()] == [i for i, _ in ASSUMPTIONS]

@@ -754,7 +754,7 @@ def render_preflight(pf) -> None:
             st.dataframe(pd.DataFrame(pf.decision_rows), hide_index=True, width="stretch", height=260)
     if pf.assumptions:
         with st.expander("Readings we run with, and how many decisions in THIS file depend on each", expanded=pf.verdict != SAFE):
-            st.caption("Where the rules leave room we chose a reading. See docs/ambiguity-register.md. The default behaviour is unchanged by this check.")
+            st.caption("Where the rules leave room we chose a reading. See docs/analysis/ambiguity-register.md. The default behaviour is unchanged by this check.")
             st.dataframe(pd.DataFrame([{"id": a["id"], "reading": a["reading"], "decisions affected": f"{a['affects']} of {a['of']}", "meaning": a["what"]}
                                        for a in pf.assumptions]), hide_index=True, width="stretch")
 

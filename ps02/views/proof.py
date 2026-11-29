@@ -39,7 +39,7 @@ with st.expander("Event log"):
 st.markdown("### Check a jury file before running it")
 say("Before a decisions file is run, <b>preflight</b> it: a dry run on a scratch ledger that sends nothing. It says whether the file is safe to run, which reversals point at "
     "something that has not appeared earlier, whether the scored exports can be produced, and which of our readings of ambiguous rules the file depends on "
-    "(<code>docs/ambiguity-register.md</code>). The same check runs automatically on the <b>Intake</b> file tab.")
+    "(<code>docs/analysis/ambiguity-register.md</code>). The same check runs automatically on the <b>Intake</b> file tab.")
 st.code("python -m ripple preflight YOUR_FILE.csv        # exit code 0 safe, 1 needs attention, 2 cannot run\n"
         "python -m ripple run   --decisions YOUR_FILE.csv --out out/\n"
         "python -m ripple score --decisions YOUR_FILE.csv --key YOUR_KEY.csv", language="bash")

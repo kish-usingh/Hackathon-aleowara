@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = (ROOT / "docs" / "ps02-traceability.md").read_text(encoding="utf-8")
+DOC = (ROOT / "docs" / "analysis" / "traceability.md").read_text(encoding="utf-8")
 
 
 def test_every_referenced_test_exists():

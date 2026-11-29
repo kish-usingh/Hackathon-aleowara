@@ -29,7 +29,7 @@ if demo_file.exists():
 policy_file = demo_file.parent / "PS02_refund_policy_demo.xlsx"
 if policy_file.exists():
     st.button("🗺️ Use the refund policy map (9 teams, 13 links, each justified)", on_click=use_refund_policy_demo, width="stretch",
-              help="Official workbook plus one hand-designed program. Shows tiers (full / need to act / FYI) and a reversal with a never-told person. See docs/refund-policy-map.md. For demos only.")
+              help="Official workbook plus one hand-designed program. Shows tiers (full / need to act / FYI) and a reversal with a never-told person. See docs/analysis/refund-policy-map.md. For demos only.")
 if data_label() != "the hackathon workbook":
     c2.button("↩ Go back to the hackathon data", on_click=use_official_data, width="stretch")
 up_data = st.file_uploader("Load a different company workbook (.xlsx)", type=["xlsx"], key="data_up")
@@ -61,7 +61,7 @@ say("The jury feeds decisions that are <b>already approved or draft</b> and scor
     "(both empty counts as correct). That path goes straight to the rule engine. The approval and email workflow is for decisions created inside the system.")
 st.caption("No official answer key is released for the 60 practice decisions. Our key comes from a separate second implementation of the workbook rules (R1–R5). The jury's real key stays secret.")
 with st.expander("Readings we run with (what the score depends on)"):
-    st.caption("Where the rules leave room we chose a reading and measured what it would change: docs/ambiguity-register.md. These are unchanged by any check.")
+    st.caption("Where the rules leave room we chose a reading and measured what it would change: docs/analysis/ambiguity-register.md. These are unchanged by any check.")
     render_readings_in_force()
 if st.button("Score the practice decisions", type="primary"):
     outs = Engine(ds).run_sequence(ds.decisions)

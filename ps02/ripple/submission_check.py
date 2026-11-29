@@ -49,7 +49,7 @@ def run_submission_check(
     req_files = [
         ("root README.md", root / "README.md"),
         ("ps02/README.md", ps02 / "README.md"),
-        ("ps02/requirement.md", ps02 / "requirement.md"),
+        ("ps02/docs/planning/requirements.md", ps02 / "docs/planning/requirements.md"),
         ("ps02/results/evaluation_report.md", ps02 / "results" / "evaluation_report.md"),
         ("ps02/tests/", ps02 / "tests"),
         ("ps02/requirements.txt", ps02 / "requirements.txt"),
@@ -80,10 +80,10 @@ def run_submission_check(
     doc_candidates = [
         root / "README.md",
         ps02 / "README.md",
-        ps02 / "PROJECT_GUIDE.txt",
-        ps02 / "requirement.md",
-        ps02 / "build-plan.md",
-        ps02 / "docs" / "ps02-traceability.md",
+        ps02 / "docs/guide/PROJECT_GUIDE.txt",
+        ps02 / "docs/planning/requirements.md",
+        ps02 / "docs/planning/build-plan.md",
+        ps02 / "docs" / "analysis" / "traceability.md",
     ]
     found_placeholders: list[str] = []
     for doc in doc_candidates:

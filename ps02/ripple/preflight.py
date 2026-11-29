@@ -2,7 +2,7 @@
 
 It reads the file with the normal loader, then does a DRY RUN on a throwaway in-memory ledger: no workspace, no emails, no files outside a temp folder.
 It reports what the file contains, in which order it would run, which reversals point at something that has not appeared earlier, whether the scored exports can
-be produced, and which of our readings of ambiguous rules the file actually depends on (see docs/ambiguity-register.md). It changes no scoring behaviour.
+be produced, and which of our readings of ambiguous rules the file actually depends on (see docs/analysis/ambiguity-register.md). It changes no scoring behaviour.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from .model import Dataset, _find_decision_sheet, _find_sheet, canon_row, order_
 SAFE, ATTENTION, CANNOT = "SAFE TO RUN", "NEEDS ATTENTION", "CANNOT RUN"
 RELEASED_SIZES = (30, 120, 132)  # employees, work items, dependencies in the released workbook
 
-# (register id, the reading we run with). The ids match the summary table in docs/ambiguity-register.md.
+# (register id, the reading we run with). The ids match the summary table in docs/analysis/ambiguity-register.md.
 ASSUMPTIONS = (
     ("A", "Work-item set = the decision's root plus every transitive dependent, OPEN OR CLOSED. Closed items are traversed and listed; their owner is not notified."),
     ("B", "The decision maker IS a recipient when they own an open affected item (rule R3 is literal; no rule excludes them)."),
@@ -195,7 +195,7 @@ def run_preflight(ds: Dataset, path: str | Path, by_time: bool = False, dataset_
             same = [d.decision_id for d in decisions] == [d.decision_id for d in order_decisions(decisions, True)]
             add("info" if same else "warn", "ORDER_AGREE",
                 "File order and timestamp order are identical." if same else
-                "File order and timestamp order DIFFER. The book says to test sequentially; confirm which order the jury means (question 6 in docs/ambiguity-register.md).")
+                "File order and timestamp order DIFFER. The book says to test sequentially; confirm which order the jury means (question 6 in docs/analysis/ambiguity-register.md).")
         except ValueError:
             add("warn", "TIMESTAMPS", "Some timestamps could not be read, so timestamp order is not available.")
     pf.processing_order = [d.decision_id for d in ordered]
@@ -344,6 +344,6 @@ def render_text(pf: Preflight) -> str:
         if fs:
             out += ["", f"  {title}:"] + [f"    [{f.code}] {f.message}" for f in fs]
     if pf.assumptions:
-        out += ["", "  READINGS WE RUN WITH (docs/ambiguity-register.md), and how many decisions in THIS file depend on each:"]
+        out += ["", "  READINGS WE RUN WITH (docs/analysis/ambiguity-register.md), and how many decisions in THIS file depend on each:"]
         out += [f"    {a['id']}: {a['reading']}\n       -> {a['affects']} of {a['of']}: {a['what']}" for a in pf.assumptions]
     return "\n".join(out)

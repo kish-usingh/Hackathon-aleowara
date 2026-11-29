@@ -1,0 +1,403 @@
+PS-02 THE RIPPLE EFFECT : PROJECT GUIDE
+INNOVEDAM 2026, Vedam School of Technology, Pune (28-29 Nov 2026)
+=====================================================================
+
+1. WHAT THIS PROJECT DOES
+-------------------------
+Ripple is a workspace for company decisions, built like a CRM: a decision is the "deal" that moves through a pipeline
+(Awaiting approval -> In progress -> Completed -> Reversed), you sign in as a person, and everyone sees only their own work.
+
+A company makes a decision (for example "suspend work item W080"). That decision touches other work items that depend on
+it, and those items belong to different people. Ripple turns that into one accountable process:
+
+  1. PROPOSE   a decision maker proposes it. A proposal never acts (rule R1). Only the approver and the author are emailed.
+  2. APPROVE   a manager (not the author, cleared for the decision's visibility) sees an impact preview and approves or rejects.
+  3. EMAIL     on approval, every affected person gets exactly one email. People without clearance get a redacted version
+               that still says what to do. Nobody unrelated is disturbed.
+  4. CONFIRM   only after all those emails are sent, the decision maker gets a confirmation: who was emailed, who got a
+               redacted version, which closed work was skipped, how many are still unacknowledged.
+  5. TRACK     each message is pending, acknowledged or withdrawn. Unacknowledged ones get one reminder with the manager copied.
+  6. REVERSE   a reversal goes through the same approval gate. Holders are emailed (withdraw, or "review" if they had already
+               acknowledged), then the decision maker is confirmed.
+
+Every message carries a "Why am I getting this?" path, for example:
+  Decision B001 -> W002 Build -> W003 QA -> W009 Delivery (yours)
+
+The rules come from the workbook's Rules sheet:
+  R1 Only approved decisions trigger actions.
+  R2 Follow prerequisite to dependent transitively; include the root.
+  R3 Notify distinct owners of open affected work; traverse closed work but do not notify its owner for that item.
+  R4 Confidential decisions are redacted for Internal clearance; provide safe action context.
+  R5 Reversals withdraw/review actions of the referenced decision using the same affected scope.
+
+Plain English in, department tasks out (the "language layer"):
+  - The boss types a sentence such as "Reduce refund window to 14 days." Ripple reads it (type, topic, detail like "14 days", sensitivity),
+    suggests which work it concerns and why, and the boss confirms. A person always confirms before anything is sent.
+  - Every affected department then gets its OWN task from the same sentence: Support "update the refund answers in your help articles and
+    scripts to the new rule (14 days)", Finance "adjust the refund provision and approvals", Legal "check the customer terms", and so on.
+  - People who may not see a confidential decision still get a department-flavoured safe instruction ("hold any customer-facing change tied to this
+    work"), with no decision content in it.
+  - Each person marks their task seen / done. The boss sees a progress dashboard. A reversal sends "UNDO ..." to people who had started or finished,
+    and "stand down" to people who had not.
+  By default this is built-in language rules and a department playbook: offline, deterministic, no model. An LLM can optionally be switched on
+  (section 2); it only rewrites wording, and it is only ever shown text the recipient is cleared to see.
+
+Two paths, on purpose:
+  - Benchmark path: decisions that ARRIVE already Approved or Draft (the 60 practice rows, the jury's 12 unseen ones) go straight to
+    the rule engine, as the book asks. No approval step, no email. This is what is scored.
+  - Workflow path: decisions CREATED inside Ripple go through propose -> approve -> email -> confirm.
+  Both use the same engine, and a test proves they give the same work-item and recipient sets.
+
+No AI model is used. The result is a deterministic rule engine, so the same input always gives the same output.
+
+
+2. HOW TO RUN IT
+----------------
+Requirements: Python 3 (built and tested on 3.15.2; nothing version-specific is used). No internet needed after install. No paid API.
+
+  cd hackathon/ps02
+  python3 -m venv .venv && source .venv/bin/activate        (or reuse ../.venv, it already has everything)
+  pip install -r requirements.txt
+
+A) Run everything and save evidence (tests + benchmark + exports):
+  ./run_tests.sh
+  Output goes to results/ (see section 6).
+
+B) Launch the UI:
+  streamlit run app.py
+  Open http://localhost:8501
+  The app is a CRM-style workspace. Left sidebar = pages. "Signed in as" (sidebar) is who you are; Quick switch jumps to Boss, Approver, Support, Finance.
+    Home            what needs YOU (approvals waiting, tasks waiting), 5 KPIs, the pipeline counts, recent activity. A new workspace offers three ways in:
+                    take the tour, create a decision, or load the refund demo data.
+    New decision    type a sentence ("Reduce refund window to 14 days.") -> "Understand it" -> confirm what it understood (type, topic, detail,
+                    visibility, which work) -> see the ripple circles and who would be emailed -> send to the approver.
+    Intake          the BENCHMARK PATH. Record decisions that are already decided: one at a time (approved, draft or reversed) or from a file. They go
+                    straight to the rule engine (no approval, no email). Shows the two sets (work items, people), direct vs indirect impact, and every
+                    recipient's message (full or redacted) and status. Optional key file -> precision / recall / F1 per decision. Downloads: decision_outputs.csv
+                    and decision_details.csv.
+    Decisions       the PIPELINE BOARD (4 columns). Open any card for the decision page: status, approve/reject (if you may), reverse, the ripple circles,
+                    affected work labelled direct / indirect, tasks by department with a progress bar, what each department received, and a timeline.
+                    For a CONFIDENTIAL decision, an uncleared viewer sees only a lock and their own instruction, never the text, type, author or affected teams.
+    My work         for the person you are signed in as: approvals waiting for you, your tasks and messages with "I've seen this" / "Mark my task done",
+                    and the decisions you proposed. A department nothing touches sees "Nothing for you".
+    People          the directory: department, role, clearance, manager, open and done tasks. Filter and sign in as anyone.
+    Mail            every email in send order; open anyone's mailbox; retry failed; "pretend 25 hours passed" sends reminders (manager copied).
+    Proof           8 invariants (green/red), the audit trail (export to CSV), the event log.
+    Data & scoring  one-click refund demo data; load your own workbook (checked in plain words first); F1 scorecard; historical decisions; the jury's unseen file.
+    Guided tour     one real decision from the loaded data, 7 steps, Back/Next, with a "Where everyone stands" board and "What to say" notes.
+
+  Solo mode and logins:
+    default                       the app opens straight into the workspace in a labelled SOLO DEMO MODE. One person plays every role; the sidebar shows a
+                                  warning saying so, and Quick switch (Boss / Approver / Support / Finance) changes who you are. Nobody is ever locked out.
+    RIPPLE_REQUIRE_LOGIN=1        OPTIONAL real logins: each person signs in as themselves (own device, own password), every session shares one ledger, and
+                                  there is no dropdown to become someone else. Passwords: state/credentials.csv (this machine only, git-ignored). Reset one:
+                                  python -m ripple users --reset E017. Five wrong attempts lock that person for 30 seconds. Demo-grade, LAN only, no TLS.
+
+  Email modes (environment variables, set before starting):
+    default                       simulated outbox: nothing leaves your machine. All addresses are @ripple.example (reserved, never real).
+    RIPPLE_MAIL=smtp  RIPPLE_SMTP_HOST=localhost  RIPPLE_SMTP_PORT=1025  [RIPPLE_SMTP_USER / RIPPLE_SMTP_PASS / RIPPLE_SMTP_STARTTLS=0]
+                                  real SMTP. Use a local debugging server (e.g. MailHog) or a test mailbox you own.
+    RIPPLE_LLM=anthropic  ANTHROPIC_API_KEY=...  [RIPPLE_LLM_MODEL=claude-haiku-5-5]
+                                  OPTIONAL language model. Off by default. It reads the boss's sentence and rewrites task wording; matching to real work
+                                  stays rule-based. Any failure falls back to the offline rules. It is never shown text a recipient may not see.
+    RIPPLE_DEMO_REDIRECT=you@example.org
+                                  send every message to ONE inbox you own (subject gets "[to E012]"), so a live demo can show real mail.
+
+C) Command line:
+  python -m ripple run --out results/run                          run the 60 practice decisions
+  python -m ripple run --decisions jury.csv --out results/jury    run an unseen file (.xlsx/.csv/.json)
+  python -m ripple benchmark --out results/bench                  F1 against the oracle, exit code 1 on any miss
+  python -m ripple inbox E026                                     print one employee's messages
+  python scripts/make_refund_demo.py                              (re)build data/PS02_refund_demo.xlsx from the official workbook
+  python -m ripple preflight FILE [--by-time] [--json]            dry run of an incoming decisions file: SAFE TO RUN / NEEDS ATTENTION / CANNOT RUN (exit 0 / 1 / 2)
+  python -m ripple check-data [FILE]                              plain-language check of a workbook (run this whenever the data changes)
+  python -m ripple show B008                                      rings, who is notified (full/redacted), closed work skipped
+  python -m ripple score --key KEY.csv [--decisions FILE] [--by-time]  run in order and compare the sets with a key (P / R / F1 per decision)
+  python -m ripple report [--out FILE]                            run 24 normal/edge/failure scenarios and write the evaluation evidence
+  python -m ripple selfcheck                                      run the 8 runtime invariants (exit code 1 on failure)
+  python -m ripple demo --out results/workflow_demo               full propose->approve->email->confirm->reverse run; writes .eml files
+  Options before the command:  --db state/ledger.db (persist state)  --fresh (delete it first)  --workbook PATH
+
+D) Tests only (234 tests):
+  python -m pytest -v
+
+E) Jury / unseen test procedure:
+  1. Get the jury's decisions file (same columns as the Decisions sheet).
+  2. UI: Benchmark & jury run tab -> upload -> download decision_outputs.csv.
+     CLI: python -m ripple run --decisions FILE --out OUT
+  3. Output columns: decision_id, outcome, work_item_ids, recipient_ids (ids separated by ";").
+     The ledger starts empty for each run, so earlier practice runs cannot leak in.
+     Decisions are processed in file order so a reversal can find the decision it reverses.
+
+
+3. FOLDER MAP
+-------------
+  ps02/
+    README.md              start here: what it is, how to run, how it works
+    docs/
+      guide/               PROJECT_GUIDE.txt (this file), DEMO_FALLBACK.md (if the live demo fails), SUBMISSION_CHECKLIST.md
+      planning/            requirements.md, build-plan.md, design-decision.md (why this approach)
+      analysis/            ambiguity-register.md, traceability.md (book requirement -> code -> test), refund-policy-map.md
+      presentation/        the slide deck: open index.html in a browser
+    app.py                 the CRM-style app shell: sidebar navigation, "signed in as", quick switch
+    ui_common.py           shared UI state, styling, ripple circles, task cards, pipeline index
+    views/                 one file per page: home, new_decision, intake, decisions, my_work, people, mail, proof, data_scoring, tour
+    run_tests.sh           runs all checks and writes results/
+    requirements.txt       pinned libraries
+    data/                  PS02_Ripple_Effect.xlsx (released workbook, unchanged) and PS02_refund_demo.xlsx (demo variant: +2 dependency links)
+    scripts/               make_refund_demo.py, make_refund_policy_demo.py, ambiguity_analysis.py, contributions.py
+    ripple/                the engine
+      model.py             loads and validates the workbook / decision files
+      propagate.py         breadth-first traversal, rings, recipients (R2, R3)
+      intake.py            decision state machine + SQLite ledger (R1, R5), acknowledge
+      governance.py        redaction and message text (R4)
+      workflow.py          approver policy (four-eyes, clearance) and the impact preview
+      system.py            RippleSystem: propose / approve / reject / reminders / retry; orchestrates emails
+      mail.py              email templates, outbox + optional SMTP transport, delivery status
+      selfcheck.py         8 runtime invariants
+      checkdata.py         plain-language workbook validation (all problems at once)
+      story.py             picks the demo story from the data; cast-board state; measured who-can-see-what table
+      understand.py        reads a plain-English decision: type, topic, detail, sensitivity, candidate work items with reasons
+      translate.py         department playbook: a different task per team, undo wording, safe wording for uncleared people; optional LLM rewrite
+      llm.py               optional LLM client (off by default)
+      export.py            per-decision CSV/JSON output, plus decision_details.csv (direct / indirect, who was emailed, which version)
+      evaluate.py          independent oracle + precision/recall/F1 + comparison with a key file
+      report.py            runs 20 normal/edge/failure scenarios + scale check and writes results/evaluation_report.md
+      tiers.py             the three message levels (full / need to act / FYI) and the filter that removes private fields first
+      preflight.py         dry-run check of an unseen decisions file (sends nothing)
+      submission_check.py  checks the p.16 submission deliverables
+      auth.py              optional per-person login
+      cli.py               command line
+    tests/                 pytest suites + fixtures/jury_style_sample.csv   (test CODE)
+    results/               everything the runs produced                     (test RESULTS)
+      test_output/         pytest_output.txt, junit.xml
+      benchmark/           benchmark.json, benchmark_summary.txt
+      exports/             practice/ and jury_style/ decision_outputs.csv/.json
+      samples/             one Internal-clearance and one Confidential-clearance inbox, side by side
+      workflow_demo/       workflow_transcript.txt + outbox/*.eml: the 12 real email files of the full story
+      screenshots/         UI screenshots (list in section 6)
+
+
+4. HOW IT WORKS INSIDE
+----------------------
+Data: the workbook is loaded into typed objects. Bad data (unknown work item in a dependency, missing sheet, duplicate id) stops the
+load with a clear message instead of producing wrong answers.
+
+Graph: Dependencies rows say "A requires B". Impact flows from B to A, so the graph stores B -> A.
+
+Propagation (propagate.py): breadth-first search from the root with a visited set. It records the shortest path and the "ring" (steps
+from the decision, ring 0 = the item it names) for each work item, includes the root, and passes through closed items. Cycles cannot loop.
+
+Recipients (R3): owners of open affected items, one entry per person. Example: B029 starts at W048 (open, owner E023) and reaches W049
+(closed). Both are affected, only E023 is notified. Closed items whose owners are skipped are reported ("silenced") in previews and emails.
+
+Decision states (intake.py), stored in SQLite so they survive restarts:
+  draft / approved / reversed / reversal / rejected  (a draft is logged and does nothing; repeated approval changes nothing)
+
+Reversal (R5): takes the referenced decision's recorded scope, marks its live actions withdrawn, and creates one notice per holder:
+"withdraw" if not yet acknowledged, "review" if already acknowledged. A reversal of a draft, an already-reversed decision, another reversal,
+or a published decision that never took effect does nothing.
+
+Redaction (R4, governance.py): for a Confidential decision and an Internal-clearance recipient the message has no decision text, type, author
+or hidden intermediate items. They get their own work item, due date, their manager as contact and a safe action. Only the redacted text is
+stored for that recipient. Unknown visibility is Confidential, unknown clearance is Internal.
+
+Approval workflow (workflow.py, system.py): proposals are rows (pending / approved / rejected / failed).
+  - Approver policy: the author's own manager if eligible, otherwise the lowest-ID eligible manager. Eligible = a Manager, not the author,
+    clearance >= the decision's visibility. So a confidential decision can only be approved by a Confidential-cleared manager.
+  - Impact preview (no side effects): rings, people to be emailed, who gets a redacted version, closed work skipped, people not disturbed.
+  - Approving calls the same Engine.submit the benchmark uses, so results are identical. The action's timestamp is the approval time.
+
+Email (mail.py): every email is a database row (queued -> sent / failed) and goes through a transport.
+  - Recipient emails are built only from the stored redacted action row, so they cannot contain more than the recipient may see.
+  - Order on approval: recipient emails first, THEN the confirmation to the decision maker. If some emails fail the confirmation says
+    "partial delivery" and names them; "Retry failed" resends them. If a run dies before emailing, Retry creates the missing emails.
+  - Reminders: an unacknowledged action older than N hours (default 24) gets one reminder, manager copied.
+  - Transports: simulated outbox (default, optional .eml files), real SMTP (opt-in), demo redirect to one inbox.
+
+Language layer (understand.py, translate.py):
+  - Understanding: verb rules give the type (reduce -> Scope change, postpone -> Reschedule, pause -> Suspend, cancel -> Cancel, budget words -> Budget revision);
+    topic keywords (refund, pricing, budget, launch, security, contract, support, quality) say which departments usually care; numbers with units become the
+    detail ("14 days"); words like "confidential", "salary", "layoff" suggest Confidential. Candidate work items are ranked by how many of those departments
+    their ripple reaches, plus any team, deliverable or program the sentence names. The top 5 are shown with the reason. Confidence is high / medium / low.
+  - It is a SUGGESTION. The boss can change the work item, type and visibility, and nothing is sent until the boss presses send and a manager approves.
+  - Translation: a playbook gives each department a headline, steps and undo steps per topic (refund, pricing, launch, budget, security). Other topics use a
+    department "lens" (what that team typically has to check). Uncleared recipients get a department-flavoured safe instruction built from NO decision content.
+  - Task states: pending -> seen -> done (or withdrawn). On reversal: not started -> "stand down"; seen or done -> "UNDO ..." with the department's undo steps.
+  - Optional LLM: reads the sentence (validated against allowed values) and rewrites task wording (rejected if a number is dropped). On any problem the
+    offline result is used. Redacted contexts are never sent to it.
+
+Self-check (selfcheck.py), 8 invariants over the live ledger and mailbox: no action before approval; only owners of open affected items are
+told; reversals withdraw exactly the target's actions; no confidential text/type/author in any Internal-clearance message or email; every approval
+followed four-eyes and clearance; confirmation after all recipient emails; every email matches a ledger action; no email stuck unsent.
+
+Ledger tables: decisions, actions, events, proposals, emails.
+
+
+5. TESTING AND HOW CORRECTNESS IS CHECKED
+-----------------------------------------
+The jury key is secret, so there is no official answer key for the 60 practice decisions. Three layers:
+  1. Hand-checked cases against the raw sheets (tests/test_propagate.py): W002 reaches 7 items; W048 -> W049 closed
+     item is affected but its owner is not notified; E006 owns two open items and gets one message listing both.
+  2. An independent oracle (ripple/evaluate.py) re-implements R1-R5 with different code (fixed-point iteration over
+     the raw edge list). Engine vs oracle on 60 decisions: work-item F1 1.000, recipient F1 1.000, 60/60 exact.
+     LIMIT: both were written from the same reading of the rules, so this shows consistency, not that the jury agrees.
+     A negative-control test proves the harness does report errors when outputs are wrong.
+  3. Behaviour tests (125 tests): drafts, duplicates, every reversal edge case, acknowledge rules, restart persistence, redaction leak
+     test over every confidential decision, CLI exit codes, unseen-file run, bad-input handling, plus the workflow layer: proposal is
+     silent, four-eyes and clearance, approval -> emails -> confirmation order, redaction inside emails, reject, reversal via approval,
+     failed-email retry, interrupted-run recovery, sentence understanding, department tasks, the translator leak gate (a spy proves it never receives secrets for uncleared people), optional LLM with stubs, task done / undo, SMTP and redirect (stubbed), reminders once only, self-check negative controls (a planted
+     leak or an action before approval must turn a check red), and benchmark-path-unchanged (60/60 and zero emails).
+
+Run them with ./run_tests.sh
+
+
+6. RESULTS (in results/)
+------------------------
+  Tests          234 pass now; the saved results/test_output files record 188 from the last ./run_tests.sh (re-run it to refresh them)
+  Benchmark      F1 1.000 / 1.000, 60/60    results/benchmark/benchmark.json
+  Evaluation     24 of 24 scenarios pass    results/evaluation_report.md (normal, draft/reversal, failure; metrics; limitations)
+  Self-check     8 of 8 invariants pass     results/test_output/selfcheck.txt
+  Data check     released workbook: OK      results/test_output/check_data.txt
+  Practice run   60 decisions, 221 actions  results/exports/practice/decision_outputs.csv
+  Jury-style     7 decisions incl. draft, two reversals, draft-target reversal, closed downstream item
+                                            results/exports/jury_style/decision_outputs.csv
+  Workflow demo  12 emails in send order    results/workflow_demo/workflow_transcript.txt and outbox/*.eml (open in Mail)
+  Redaction      same decisions, two viewers  results/samples/inbox_E026_internal_clearance.txt, inbox_E023_confidential_clearance.txt
+  Screenshots    results/screenshots/  (the walkthrough in order, on the refund demo data)
+    c01 home, empty workspace (three ways in)          c02 new decision: sentence understood + ripple circles
+    c03 pipeline board (Awaiting approval)             c04 home as the approver: "Approval needed"
+    c05 decision page: affected work labelled direct / indirect, tasks, messages
+    c06 Support's own task                             c07 Finance's different task
+    c08 boss's decision page: progress by department   c09 Support gets "UNDO ..." with department-specific steps
+    c10 INTAKE: a confidential decision typed in; both sets, direct/indirect, who was emailed, each recipient's version
+    c11 Support sees only a lock on the board          c12 Support's restricted decision page (no text, type, author, teams)
+    c13 Mail log with confidential emails restricted   c14 Proof: 8 of 8 promises hold
+
+7. KNOWN LIMITS AND ASSUMPTIONS
+-------------------------------
+Every ambiguous rule, what it would change on the 60 practice decisions, and 7 ready-to-send questions for the organizers: docs/analysis/ambiguity-register.md.
+The two that matter most: (A) are CLOSED work items in the work-item set (23 of 54 decisions would change) and (B) is the decision maker a recipient (52 of 54).
+Full list is in docs/planning/requirements.md section 6. The ones most likely to matter:
+  - The language layer is keyword and playbook rules, NOT a trained model. It covers 8 topics and 10 departments. An unfamiliar topic still works but gets the
+    department's general wording. It is a suggestion that a person confirms. The optional LLM path has been tested against a stub, never a live API.
+  - In the OFFICIAL workbook no single decision reaches both Finance and Support (Finance is only downstream of Budget items; Support only of Scope/Build/Launch
+    items). So "refund" there reaches Support, Sales and Marketing; the Finance view shows "nothing for you". data/PS02_refund_demo.xlsx adds 2 links so the
+    boss script works as written. It is a demo variant and must not be used for scoring.
+  - A reversal needs manager approval too. It is one more click in the demo, on purpose (undoing a decision is as consequential as making it).
+  - Jury path: a reversal's sets are the referenced decision's sets. Reversal of a draft / of a reversal / a second reversal returns empty sets.
+  - The decider is not excluded and managers are not added to recipients. Only owners of open affected items are notified.
+  - Order of processing is file order, not timestamp order.
+  - The approval policy (author's manager, four-eyes, clearance) is OUR design; the workbook has no approval data.
+  - Email is simulated by default with synthetic addresses. Real SMTP is opt-in and has only been tested against a stub, not a live server.
+    Before using it, point it at a local debugging server (MailHog) or an inbox you own. Nothing in the repo sends email by itself.
+  - Reminders run when asked (button / call), there is no background scheduler.
+  - A confirmation that reports "partial delivery" is not re-sent after a successful retry; the retry fixes the emails themselves.
+  - "Viewing as" an employee in the UI is a simulation, there is no login. Messages are in-app and email only (no Slack/push).
+  - The UI keeps ONE SQLite ledger file (state/ripple.db, git-ignored), shared by every browser session, so a reload keeps your work. "Start from an empty workspace"
+    on the Intake file tab clears it. The Guided tour uses its own throw-away in-memory ledger. The CLI can persist with --db.
+
+
+8. 8-MINUTE DEMO SCRIPT (book p.16: 1 + 1 + 3 + 1 + 2)
+------------------------------------------------------
+  Setup once: open the app -> Home -> "Load the refund demo data".
+  1 min  Problem: a decision lands in one team, other teams must act, some must not see why; broadcast = noise, handoffs = misses.
+  1 min  Architecture: sentence -> understanding -> rules R1-R5 -> rings -> per-department task -> approval -> email -> ledger. Offline, deterministic.
+  3 min  Live (use Quick switch in the sidebar to change who you are):
+           Boss -> New decision: type "Reduce refund window to 14 days." -> Understand it -> point at the understanding and the ripple circles -> Send.
+           Approver -> Home shows "Approval needed" -> Review -> Approve. Say "only now does anyone affected hear about it".
+           Support -> My work: their task. Finance -> My work: a different task. Open People or sign in as Design: "Nothing for you".
+           Support: Mark my task done. Boss -> Decisions -> open the card: tasks by department, progress bar, what each department received.
+           Boss: Reverse -> Approver: Approve -> Support (had finished) gets UNDO, the others "stand down". Open Proof: 8 of 8 promises hold.
+         (Optional: Guided tour for the confidential / redaction story.)
+  1 min  Unseen test: Intake. Type an approved decision, a draft and a reversal, or upload the jury file. Show the two sets, direct vs indirect, and open a recipient's
+         redacted message and status. Add a key file to see F1. It goes straight to the rule engine: no approval, no email.
+  2 min  Questions: section 10 below.
+
+9. IF THE DATA CHANGES: WHAT TO DO
+----------------------------------
+Always start with:   python -m ripple check-data NEWFILE.xlsx      (or the "Your data" box in the last tab)
+It lists EVERY problem in plain words: ERROR (must fix) and WARNING (runs, but read it). Then pick the row that matches:
+
+  What changed                                        What to do
+  --------------------------------------------------  ------------------------------------------------------------------------
+  Same layout, different rows (new company data)      UI: Score & your data -> upload -> "Use this data". CLI: add --workbook NEWFILE.xlsx
+                                                      The demo picks a new story by itself. Nothing is hard-coded.
+  Column or sheet names look different                Case, spaces and dashes are ignored ("Work Items", "Owner ID" work). For real renames add one line to
+                                                      ALIASES at the top of ripple/model.py, e.g. "responsible": "owner_id"
+  A required column is missing                        The message names the sheet and column. Rename it in the file or add an alias.
+  Unknown owner / work item / decision ids            check-data names each one. Fix the file; the engine will not guess.
+  New work status (e.g. "In Progress", "Done")        Done / Complete / Cancelled / Resolved / Closed = finished (owner not told). Anything else = still open
+                                                      (owner told). check-data lists each such item. To change this, edit CLOSED_STATES in ripple/model.py.
+  New visibility or clearance words                   Unknown visibility = Confidential, unknown clearance = Internal (fail closed). "Public" visibility is
+                                                      treated as not confidential. Edit OPEN_VISIBILITY in ripple/model.py to change.
+  Jury gives a decisions file only                    Score & your data -> Unseen test, or: python -m ripple run --decisions FILE --out OUT
+  Decisions reuse practice IDs                        Each run uses a clean ledger, so they cannot collide.
+  A business rule changes (e.g. notify managers too) One place each: who is notified = recipients_of in ripple/propagate.py; redaction =
+                                                      ripple/governance.py; reversal behaviour = _reversal in ripple/intake.py; who may approve = ripple/workflow.py.
+  New topic or department wording (e.g. "returns")  Add a keyword line to TOPICS in ripple/understand.py and, optionally, task text to PLAYBOOK in ripple/translate.py.
+                                                      Without a playbook entry the department's general wording is used.
+  After any change                                    run ./run_tests.sh. The benchmark must still say 60/60 on the released workbook.
+
+The engine never guesses: a decision about a work item that does not exist is rejected and logged, not approximated.
+If no decision in the data affects at least two people, the demo says so and "Try it yourself" still works.
+
+
+10. WHERE EACH JURY MARK IS EARNED, AND LIKELY QUESTIONS
+-------------------------------------------------------
+  Criterion (marks)            Evidence
+  ---------------------------  ------------------------------------------------------------------------------------------------------------
+  Functional completeness 15   All 5 expected capabilities end to end (intake, impact, targeted action, governance, reversals) PLUS the advanced items:
+                               context-aware reasoning (plain-English understanding), dynamic impact analysis (preview before approval), feedback-driven
+                               coordination (acknowledge, done, reminders with manager cc). results/evaluation_report.md rows N1-N5, D1-D4.
+  Engineering quality 15       Small modules with one job each, 234 tests including negative controls, an independent oracle, 8 runtime invariants,
+                               parameterised SQL, transactions with rollback, idempotency, a 5,000-item scale check, typed data loader.
+  Innovation 10                Explainable "why am I getting this" path; field-level redaction that also covers the path text; one sentence becomes a different
+                               task per department; four-eyes approval with clearance; the system proves its own promises; the demo re-adapts to new data.
+  Live benchmark 10            Set F1 = 1.000 on 60 practice decisions vs the oracle; unseen file runs in sequence from the UI or CLI; drafts and reversal
+                               edge cases handled; cycles terminate; no approval or email on the benchmark path so nothing can interfere with scoring.
+  Industry applicability 5     Cross-team coordination need cited in the book (McKinsey, Atlassian, Royal Caribbean); fits a CRM-style workflow people already know.
+  Reliability and security 5   Fail-closed redaction; four-eyes; no real emails by default; secrets only from the environment; failures logged not hidden;
+                               email retry and crash recovery (F5, F9); data validation in plain words (F7).
+  User experience 5            CRM layout, one-click role switch, plain language, pipeline board, ripple circles, empty states, undo wording per department.
+  Technical defence 5          This section, section 7 (limits), section 5 (what the oracle does and does not prove), docs/planning/requirements.md section 6 (assumptions).
+
+  Likely hard questions, and honest answers:
+   Q: "Is this AI?"            A: By default no. Understanding is keyword rules and a playbook, deterministic and explainable, and a person confirms. An LLM can be
+                                  switched on for wording; it never sees text the recipient may not see. We chose this because the benchmark rewards exactness.
+   Q: "How do you know F1 1.0?" A: Only against our own oracle, a second implementation of R1-R5. It proves consistency, not the jury's key. Section 5.
+   Q: "Why is there an approval step if the jury sends approved decisions?" A: Two paths. Already-approved input goes straight to the engine (what is scored).
+                                  Decisions created inside the product go through approval, because acting on an unauthorised decision is the worst failure.
+   Q: "What if someone ignores a task?" A: Reminders after 24h with the manager copied; the dashboard shows who has not finished; reversal still reaches them.
+   Q: "What about a decision that reaches nobody?" A: Reported as such (nothing sent), not an error. A reversal with nothing to withdraw is a no-op.
+   Q: "What if the data changes?" A: Section 9. check-data explains problems; the loader tolerates layout differences; the demo re-picks its story.
+   Q: "Can an Internal person see a confidential decision through your own screens?" A: No. The UI enforces clearance on every page (decisions, mail, audit); a test
+                                  signs in as three Internal people and checks every page for the secret text and the decision type. We found and fixed such a leak ourselves.
+   Q: "Where is each sentence of the brief met?" A: docs/analysis/traceability.md, with a test per row that is checked to exist.
+   Q: "What did each of you build?" A: Fill in section 11 before the defence.
+
+11. CONTRIBUTION AND DISCLOSURE (book p.16)
+------------------------------------------
+Team roles. HUMAN ACTION REQUIRED: each member fills in their own row. Do not list work you did not do.
+  Member (GitHub user)   Role           Concrete deliverables (files, commits)
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+  TODO-HUMAN             TODO-HUMAN     TODO-HUMAN
+
+How to base your row on facts:   git shortlog -sne --all        (commits per author)
+                                 git log --author="<name>" --stat   (what you actually changed)
+The jury asks "what did each of you build?" and the book wants individual contributions to be demonstrable. Each member should therefore make REAL commits,
+under their own identity, for work they actually do (a test, a doc section, a bug fix, the demo script). Never backdate or fabricate history.
+
+Third-party libraries: pandas 3.1.1, openpyxl 3.1.5, streamlit 1.67.0, pytest 9.2.0 (open source).
+Standard library: sqlite3, csv, json, argparse, dataclasses, email, smtplib.
+Data: PS02_Ripple_Effect.xlsx from the INNOVEDAM participant pack, used unmodified.
+AI tools used (disclosure):
+  - Claude Code (Anthropic) assisted the main build of this project: code, tests and documents.
+  - ripple_graph.py, an early prototype, was generated by an AI assistant (Claude, Anthropic, in a chat session) at a team member's request and shared with
+    the team. It was reviewed and four of its ideas were re-implemented here (rings, closed-work list, self-checks, show command). No code was copied.
+    See docs/planning/build-plan.md for what was and was not adopted.
+  - TODO-HUMAN: add any other AI tool the team actually used (for example Google Antigravity for a hardening pass), or delete this line.
+  - No AI model runs inside the product. An optional LLM hook exists but is off by default.
+Reused code: none copied.
