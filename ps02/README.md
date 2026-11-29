@@ -48,7 +48,7 @@ Each decision also shows its **notification efficiency**: how many fewer people 
 
 | Path | What it is |
 |---|---|
-| `app.py`, `ui_common.py`, `views/` | The workspace UI (Streamlit): one file per page |
+| `app.py`, `ui_common.py`, `views/`, `assets/` | The workspace UI (Streamlit): top navigation, one file per page, logo files |
 | `ripple/` | The engine: rules R1 to R5, message tiers, approval workflow, ledger, email, checks |
 | `data/` | The released workbook (unchanged) and two demo variants |
 | `tests/` | pytest suites, plus a jury-style sample decisions file |

@@ -1,12 +1,14 @@
 """Ripple: a CRM-style workspace for decisions.   Run:  streamlit run app.py   (or: python -m ripple serve  for a multi-device demo)"""
 from __future__ import annotations
 
+from pathlib import Path
+
 import streamlit as st
 
 from ui_common import (PAGES, data_label, esc, get_ds, get_translator, inject_css, is_solo, live, live_refresh, render_login, require_login, role, me,
                        sign_out)
 
-st.set_page_config(page_title="Ripple: decisions that reach the right people", page_icon="🌊", layout="wide")
+st.set_page_config(page_title="Ripple: decisions that reach the right people", page_icon=str(Path(__file__).resolve().parent / "assets" / "icon.svg"), layout="wide")
 inject_css()
 
 ds = get_ds()
@@ -17,22 +19,32 @@ if require_login() and st.session_state.get("auth_mode") is None:
     render_login()
     st.stop()
 
-st.sidebar.markdown("## 🌊 Ripple")
+ASSETS = Path(__file__).resolve().parent / "assets"
+st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "icon.svg"), size="large")
 st.sidebar.caption("Tell exactly the people a decision affects. Nobody else.")
 
-pages = [
-    st.Page(PAGES["home"], title="Home", icon="🏠", default=True),
-    st.Page(PAGES["new"], title="New decision", icon="➕"),
-    st.Page(PAGES["intake"], title="Intake", icon="📥"),
-    st.Page(PAGES["decisions"], title="Decisions", icon="📋"),
-    st.Page(PAGES["work"], title="My work", icon="✅"),
-    st.Page(PAGES["people"], title="People", icon="👥"),
-    st.Page(PAGES["mail"], title="Mail", icon="📧"),
-    st.Page(PAGES["proof"], title="Proof", icon="🛡"),
-    st.Page(PAGES["data"], title="Data & scoring", icon="⚙️"),
-    st.Page(PAGES["tour"], title="Guided tour", icon="🎬"),
-]
-nav = st.navigation(pages)
+# top navigation bar: the four screens you use all day are first; setup, proof and the tour sit in their own menus
+pages = {
+    "Workspace": [
+        st.Page(PAGES["home"], title="Home", icon="🏠", default=True),
+        st.Page(PAGES["new"], title="New decision", icon="➕"),
+        st.Page(PAGES["decisions"], title="Decisions", icon="📋"),
+        st.Page(PAGES["work"], title="My work", icon="✅"),
+    ],
+    "People & mail": [
+        st.Page(PAGES["people"], title="People", icon="👥"),
+        st.Page(PAGES["mail"], title="Mail", icon="📧"),
+    ],
+    "Data & proof": [
+        st.Page(PAGES["intake"], title="Intake", icon="📥"),
+        st.Page(PAGES["data"], title="Data & scoring", icon="⚙️"),
+        st.Page(PAGES["proof"], title="Proof", icon="🛡"),
+    ],
+    "Demo": [
+        st.Page(PAGES["tour"], title="Guided tour", icon="🎬"),
+    ],
+}
+nav = st.navigation(pages, position="top")
 
 # a button elsewhere asked to open another page (must happen after the pages are registered)
 target = st.session_state.pop("go_to", None)

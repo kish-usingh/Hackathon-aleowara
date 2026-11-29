@@ -27,7 +27,26 @@ PAGES = {"home": "views/home.py", "new": "views/new_decision.py", "intake": "vie
 
 CSS = """
 <style>
-.block-container {padding-top: 3.4rem; max-width: 1250px;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
+.stApp, .stApp p, .stApp label, .stApp input, .stApp textarea, .stApp button {font-family:'Inter', system-ui, sans-serif;}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, p.page-title {font-family:'Space Grotesk','Inter',system-ui,sans-serif; letter-spacing:-.01em;}
+[data-testid="stHeader"] {background:rgba(255,255,255,.94); backdrop-filter:blur(8px); border-bottom:1px solid #E2E8F0;}
+[data-testid="stHeader"]::after {content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; background:linear-gradient(90deg,#0F766E,#14B8A6 60%,#F2B84B);}
+[data-testid="stSidebar"] {background:#FFFFFF; border-right:1px solid #E2E8F0;}
+[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {padding-bottom:0;}
+.stButton > button {border-radius:10px; font-weight:600; transition:box-shadow .15s, transform .15s, border-color .15s;}
+.stButton > button:hover {box-shadow:0 4px 12px rgba(15,118,110,.18); border-color:#0F766E; transform:translateY(-1px);}
+.stButton > button[kind="primary"] {background:#0F766E; border-color:#0F766E;}
+.stButton > button[kind="primary"]:hover {background:#0B5F58; border-color:#0B5F58; color:#fff;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-radius:16px;}
+.stat {box-shadow:0 1px 3px rgba(15,23,42,.06);} .stat .big {color:#0F1B2D;}
+.say {border-radius:12px;}
+.kcard {transition:box-shadow .15s, transform .15s;} .kcard:hover {box-shadow:0 6px 16px rgba(15,23,42,.10); transform:translateY(-1px);}
+.who {position:relative; padding-left:56px !important; min-height:38px; line-height:1.4;}
+.who::before {content:""; position:absolute; left:12px; top:50%; margin-top:-17px; width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #4DBFB2, #0F766E);}
+p.page-title {color:#0F1B2D;} p.page-sub {font-size:1.02rem;}
+.feed {border-left-color:#4DBFB2;}
+.block-container {padding-top: 4.2rem; max-width: 1280px;}
 p.page-title {font-size:1.9rem !important; font-weight:800 !important; margin:0 !important; line-height:1.2;} p.page-sub {color:#64748B; margin:0 0 12px 0;}
 .badge {display:inline-block; border-radius:999px; padding:2px 10px; font-size:.78rem; font-weight:600;}
 .b-pending {background:#FEF3C7; color:#92400E;} .b-acknowledged {background:#D1FAE5; color:#065F46;}
@@ -36,7 +55,7 @@ p.page-title {font-size:1.9rem !important; font-weight:800 !important; margin:0 
 .b-blue {background:#DBEAFE; color:#1E40AF;}
 .big {font-size:2.0rem; font-weight:700; line-height:1.1;} .lbl {color:#475569; font-size:.88rem;}
 .stat {background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:12px 16px; height:100%;}
-.say {background:#fff; border-left:5px solid #4F46E5; border-radius:8px; padding:12px 16px; margin:8px 0 12px 0; box-shadow:0 1px 2px rgba(0,0,0,.05); font-size:1.02rem;}
+.say {background:#fff; border-left:5px solid #0F766E; border-radius:8px; padding:12px 16px; margin:8px 0 12px 0; box-shadow:0 1px 2px rgba(0,0,0,.05); font-size:1.02rem;}
 .notice {background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; border-radius:10px; padding:10px 14px; margin:10px 0;}
 .path {font-family:ui-monospace,Menlo,monospace; font-size:.85rem; color:#334155;}
 .mail {background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; margin:6px 0;}
@@ -44,7 +63,7 @@ p.page-title {font-size:1.9rem !important; font-weight:800 !important; margin:0 
 .mail pre {white-space:pre-wrap; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; margin:0; color:#1E293B;}
 .pipe {display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 12px 0;}
 .pipe span {padding:6px 14px; border-radius:999px; font-size:.9rem; background:#F1F5F9; color:#64748B; border:1px solid #E2E8F0;}
-.pipe .on {background:#4F46E5; color:#fff; border-color:#4F46E5; font-weight:700;} .pipe .done {background:#D1FAE5; color:#065F46; border-color:#A7F3D0;}
+.pipe .on {background:#0F766E; color:#fff; border-color:#0F766E; font-weight:700;} .pipe .done {background:#D1FAE5; color:#065F46; border-color:#A7F3D0;}
 .cast {display:flex; gap:10px; flex-wrap:wrap; margin:8px 0 6px 0;}
 .card {flex:1 1 170px; max-width:230px; background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:10px 12px;}
 .card .role {font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:#64748B;}
@@ -59,8 +78,8 @@ table.mx th {background:#F1F5F9;} table.mx td:first-child, table.mx th:first-chi
 .colh {font-weight:800; padding:8px 12px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between;}
 .kcard {background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px; margin-bottom:8px; box-shadow:0 1px 2px rgba(0,0,0,.04);}
 .kcard .id {font-weight:700;} .kcard .tx {color:#334155; font-size:.9rem; margin:4px 0;} .kcard .mt {color:#64748B; font-size:.78rem;}
-.feed {border-left:3px solid #C7D2FE; padding:2px 0 2px 12px; margin:6px 0; font-size:.92rem;} .feed small {color:#64748B;}
-.who {background:#EEF2FF; border:1px solid #C7D2FE; border-radius:12px; padding:8px 12px; font-size:.9rem;}
+.feed {border-left:3px solid #99D8D0; padding:2px 0 2px 12px; margin:6px 0; font-size:.92rem;} .feed small {color:#64748B;}
+.who {background:#E6F4F1; border:1px solid #99D8D0; border-radius:12px; padding:8px 12px; font-size:.9rem;}
 </style>
 """
 
@@ -316,7 +335,7 @@ def ripple_circles(root: str, recips: set[str]):
             x, y = (cx, cx) if k == 0 else (cx + k * step * math.cos(ang), cx + k * step * math.sin(ang))
             label = t + ("" if k else " ★")
             wpx = 8 * len(label) + 18
-            fill = "#FDE68A" if k == 0 else ("#C7D2FE" if emailed.get(t) else "#E2E8F0")
+            fill = "#FDE68A" if k == 0 else ("#99D8D0" if emailed.get(t) else "#E2E8F0")
             out.append(f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="{k * 0.5}s" dur="0.5s" fill="freeze"/>'
                        f'<rect x="{x - wpx / 2}" y="{y - 14}" width="{wpx}" height="28" rx="14" fill="{fill}" stroke="#6366F1" stroke-width="1"/>'
                        f'<text x="{x}" y="{y + 5}" text-anchor="middle" font-family="Helvetica,Arial" font-size="13" font-weight="700" fill="#1E1B4B">{esc(label)}</text></g>')
